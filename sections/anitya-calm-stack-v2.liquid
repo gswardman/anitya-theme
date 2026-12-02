@@ -12,7 +12,7 @@
     Look up each tier's variant by ID (from the block setting) instead of by
     position, because the old stack variants still sit at indices 0-2.
   endcomment
-  assign default_tier = tiers[1] | default: tiers[0]
+  assign default_tier = tiers[0] | default: tiers[0]
   assign default_vid = default_tier.settings.variant_id | plus: 0
   assign default_variant = product.selected_or_first_available_variant
   for v in product.variants
