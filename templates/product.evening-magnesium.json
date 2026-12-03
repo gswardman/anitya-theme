@@ -1,0 +1,200 @@
+{
+  "sections": {
+    "evening-magnesium": {
+      "type": "anitya-evening-magnesium",
+      "blocks": {
+        "tier_1": {
+          "type": "tier",
+          "settings": {
+            "variant_id": "",
+            "detail": "45 evenings, 78¢ an evening",
+            "per_evening": "78¢ an evening",
+            "sticky_detail": "1 jar · $35"
+          }
+        },
+        "tier_2": {
+          "type": "tier",
+          "settings": {
+            "variant_id": "",
+            "detail": "135 evenings, 52¢ an evening",
+            "tag": "SAVE $35 · ONE JAR FREE",
+            "per_evening": "52¢ an evening",
+            "sticky_detail": "3 jars · $70"
+          }
+        },
+        "quote_1": {
+          "type": "quote",
+          "settings": {
+            "text": "I was that person who rolled my eyes every time someone in here said magnesium changed their life.",
+            "source": "r/Supplements"
+          }
+        },
+        "quote_2": {
+          "type": "quote",
+          "settings": {
+            "text": "Now after 2 months...absoutely no difference. Maybe I wasn't even deficient?",
+            "source": "r/Supplements"
+          }
+        },
+        "quote_3": {
+          "type": "quote",
+          "settings": {
+            "text": "Just because it is not noticeable does not mean there isn't one. Humans suck at observing long term changes objectively.",
+            "source": "darkunor2050, r/Supplements"
+          }
+        },
+        "quote_4": {
+          "type": "quote",
+          "settings": {
+            "text": "i try to be very disciplined to only change one variable at a time of my routine to understand the effects better.",
+            "source": "Layla1608, r/Supplements"
+          }
+        },
+        "quote_5": {
+          "type": "quote",
+          "settings": {
+            "text": "I also introduced a better routine all round to wind down… shower, skincare, gratitude journal, so that helps too",
+            "source": "luxloulou, r/Supplements"
+          }
+        },
+        "faq_1": {
+          "type": "faq",
+          "settings": {
+            "question": "When do I take it?",
+            "answer": "Two capsules once a day in the evening, before a meal, as the label says."
+          }
+        },
+        "faq_2": {
+          "type": "faq",
+          "settings": {
+            "question": "Do I even need magnesium?",
+            "answer": "Maybe not. About half of US adults fall short from food, half don't. Your 45-evening record, and the refund if it's not for you, are how you find out."
+          }
+        },
+        "faq_3": {
+          "type": "faq",
+          "settings": {
+            "question": "Does it have melatonin?",
+            "answer": "No. Evening Magnesium is melatonin-free. The only active ingredient is magnesium glycinate."
+          }
+        },
+        "faq_4": {
+          "type": "faq",
+          "settings": {
+            "question": "What if it upsets my stomach?",
+            "answer": "Glycinate is the form many people switch to after other forms, but it doesn't suit everyone. Stop taking it and email us for a refund."
+          }
+        },
+        "faq_5": {
+          "type": "faq",
+          "settings": {
+            "question": "I've had strange dreams, or feel wired. Is that normal?",
+            "answer": "Some people report vivid dreams in the first few days, or feeling more alert rather than calmer. If it carries on, it may not be for you. Stop, and email us for a refund."
+          }
+        },
+        "faq_6": {
+          "type": "faq",
+          "settings": {
+            "question": "Can I take it with Morning Saffron?",
+            "answer": "Yes. Saffron in the morning, magnesium in the evening. They were made as a pair."
+          }
+        },
+        "faq_7": {
+          "type": "faq",
+          "settings": {
+            "question": "Can I take it with my medication?",
+            "answer": "Ask your doctor or pharmacist first."
+          }
+        },
+        "faq_8": {
+          "type": "faq",
+          "settings": {
+            "question": "Is there a subscription?",
+            "answer": "No. You buy once, nothing renews, and there's nothing to cancel."
+          }
+        },
+        "faq_9": {
+          "type": "faq",
+          "settings": {
+            "question": "When does it ship?",
+            "answer": "Monday to Friday. Order by 11am Mountain Time on a weekday and it ships that day; later orders ship the next weekday. You get a DHL tracking number the day it leaves."
+          }
+        },
+        "faq_10": {
+          "type": "faq",
+          "settings": {
+            "question": "How long does a jar last?",
+            "answer": "45 evenings, two capsules each. Buy 2, get 1 free is 135 evenings."
+          }
+        },
+        "faq_11": {
+          "type": "faq",
+          "settings": {
+            "question": "What's the tap?",
+            "answer": "The free Anitya app asks one thing each evening: how did it feel? Pick one of six icons. After 45 evenings you have your own record to look back on."
+          }
+        },
+        "timeline_1": {
+          "type": "timeline",
+          "settings": {
+            "title": "Evening 1",
+            "body": "Two capsules of Evening Magnesium with your evening meal. Add Morning Saffron if you chose it. First tap in the app."
+          }
+        },
+        "timeline_2": {
+          "type": "timeline",
+          "settings": {
+            "title": "Week 1",
+            "body": "You're building the habit. Don't expect to feel much yet."
+          }
+        },
+        "timeline_3": {
+          "type": "timeline",
+          "settings": {
+            "title": "Weeks 2 to 4",
+            "body": "Keep tapping each evening. Magnesium is quiet, and it's easier to judge from the line in the app than from memory."
+          }
+        },
+        "timeline_4": {
+          "type": "timeline",
+          "settings": {
+            "title": "Evening 45",
+            "body": "You'll know if it's for you. If not, you get a full refund."
+          }
+        }
+      },
+      "block_order": [
+        "tier_1",
+        "tier_2",
+        "quote_1",
+        "quote_2",
+        "quote_3",
+        "quote_4",
+        "quote_5",
+        "faq_1",
+        "faq_2",
+        "faq_3",
+        "faq_4",
+        "faq_5",
+        "faq_6",
+        "faq_7",
+        "faq_8",
+        "faq_9",
+        "faq_10",
+        "faq_11",
+        "timeline_1",
+        "timeline_2",
+        "timeline_3",
+        "timeline_4"
+      ],
+      "settings": {
+        "video_id": "4MZq9xogKqE",
+        "addon_variant_id": "68335831417223",
+        "addon_price": "3900"
+      }
+    }
+  },
+  "order": [
+    "evening-magnesium"
+  ]
+}

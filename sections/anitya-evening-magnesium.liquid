@@ -1,0 +1,652 @@
+{% comment %}
+  Anitya Evening Magnesium: standalone product page, 3 Dec 2026.
+  Sister page to anitya-calm-stack-v2. Magnesium leads, Morning Saffron is the add-on.
+  All copy editable in the theme editor via schema settings and blocks.
+  CSS scoped under .an-em.
+{% endcomment %}
+
+{%- liquid
+  assign tiers = section.blocks | where: 'type', 'tier'
+  assign quotes = section.blocks | where: 'type', 'quote'
+  assign faqs = section.blocks | where: 'type', 'faq'
+  assign timeline_steps = section.blocks | where: 'type', 'timeline'
+
+  assign default_tier = tiers[1] | default: tiers[0]
+  assign default_vid = default_tier.settings.variant_id | plus: 0
+  assign default_variant = product.selected_or_first_available_variant
+  for v in product.variants
+    if v.id == default_vid
+      assign default_variant = v
+      break
+    endif
+  endfor
+  assign default_price = default_variant.price | money_without_trailing_zeros
+
+  assign addon_id = section.settings.addon_variant_id
+  assign addon_price_cents = section.settings.addon_price | default: 3900
+  assign addon_price_dollars = addon_price_cents | divided_by: 100
+  if addon_id == blank
+    assign show_addon = false
+  else
+    assign show_addon = true
+  endif
+
+  assign weather_paths = 'M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4l1.4-1.4M17 7l1.4-1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z|M9 5v1M5 9h1M6.2 6.2l.7.7M12 9a3 3 0 1 0-5.8 1M9 19h8a3 3 0 0 0 .3-6 4.2 4.2 0 0 0-7.9.6A2.8 2.8 0 0 0 9 19z|M7 17h10a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 8 9.5 3.8 3.8 0 0 0 7 17z|M7 14h10a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 8 6.5 3.8 3.8 0 0 0 7 14zM9 17l-1 3M12.5 17l-1 3M16 17l-1 3|M4 9h12M4 13h16M4 17h10|M7 13h10a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 8 5.5 3.8 3.8 0 0 0 7 13zM12 15l-2 4h4l-2 3' | split: '|'
+-%}
+
+{% # theme-check-disable RemoteAsset %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&family=Inter:wght@400;500;600;700&display=swap">
+{% # theme-check-enable RemoteAsset %}
+
+<style>
+.shopify-section-group-header-group,
+.shopify-section-group--header-group,
+[class*="shopify-section-group-header"]{display:none !important}
+
+.an-em{letter-spacing:normal;text-align:left;word-break:normal;text-transform:none}
+.an-em h1,.an-em h2{font-style:normal;letter-spacing:normal;color:inherit;line-height:inherit;word-break:normal}
+.an-em p{color:inherit;letter-spacing:normal}
+.an-em div:empty{display:block}
+.an-em img{max-width:none;border:0}
+.an-em b,.an-em strong{font-weight:700}
+
+.an-em a{color:#a0621c}.an-em a:hover{color:#7a4a15}
+.an-em .wrap{max-width:1160px;margin:0 auto;padding:0 24px;box-sizing:border-box}
+.an-em .serif{font-family:"Fraunces",Georgia,serif;font-weight:300}
+.an-em .kick{font-size:12px;font-weight:500;letter-spacing:1.7px;text-transform:uppercase;color:#6b655a}
+.an-em .tile{border:1px solid #d9d9d5;border-radius:14px;padding:16px 18px;display:flex;justify-content:space-between;gap:12px;background:#ffffff}
+.an-em .btn{display:block;text-align:center;background:#1e1b16;color:#efe9dc;text-decoration:none;font-weight:600;font-size:16px;padding:17px 20px;border-radius:14px}
+.an-em .btn:hover{color:#fff;background:#000}
+.an-em .dark .btn{background:#efe9dc;color:#1e1b16}
+.an-em .dark .btn:hover{background:#fff;color:#1e1b16}
+.an-em .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px;align-items:start}
+.an-em .mob{display:none}
+
+.an-em .em-form{display:flex;flex-direction:column;gap:18px;margin:0}
+.an-em .em-close-form{margin:0}
+.an-em .em-tiers{position:relative}
+.an-em .em-radio{position:absolute;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
+.an-em label.tile{cursor:pointer;font:inherit;color:inherit;letter-spacing:normal;margin:0}
+.an-em .em-radio:checked + .tile{border:2px solid #1e1b16;background:#f6f1e8}
+.an-em .em-radio:focus-visible + .tile{outline:2px solid #a0621c;outline-offset:2px}
+.an-em button.btn{width:100%;box-sizing:border-box;border:0;margin:0;font-family:inherit;line-height:inherit;letter-spacing:normal;cursor:pointer;-webkit-appearance:none;appearance:none}
+.an-em button.btn[disabled]{opacity:.6;cursor:default}
+.an-em .em-tag{display:inline-block;background:#1e1b16;color:#efe9dc;font-size:11px;font-weight:700;letter-spacing:1px;padding:3px 8px;border-radius:6px;margin-top:4px;vertical-align:middle}
+.an-em .em-addon{border:1px solid #d9d9d5;border-radius:14px;padding:16px 18px;background:#ffffff}
+.an-em .em-addon label{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.an-em .em-addon input[type="checkbox"]{margin-top:4px;width:18px;height:18px;accent-color:#1e1b16;flex-shrink:0}
+
+.an-em details summary{font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.an-em details summary::-webkit-details-marker{display:none}
+.an-em .em-faq-icon{font-size:22px;font-weight:400;color:#6b655a;margin-left:12px;flex-shrink:0;transition:transform .2s}
+.an-em details[open] .em-faq-icon{transform:rotate(45deg)}
+
+.an-em .em-gallery-thumbs img{cursor:pointer;opacity:.6;transition:opacity .15s}
+.an-em .em-gallery-thumbs img.active{opacity:1}
+
+.an-em .em-sticky{display:none}
+
+@media(max-width:860px){
+  .an-em .mob{display:block !important}
+  .an-em .desk{display:none !important}
+  .an-em .grid2{grid-template-columns:minmax(0,1fr);gap:28px}
+  .an-em .hero-h{font-size:34px !important}
+  .an-em .sec-h{font-size:26px !important}
+  .an-em .hero-stage{height:340px !important;padding-bottom:18px !important}
+  .an-em .hero-jar{height:260px !important}
+  .an-em .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+  .an-em .em-sticky{position:fixed;left:0;right:0;bottom:0;z-index:999;background:#1e1b16;color:#efe9dc;border-top:1px solid #e4ded3;padding-bottom:env(safe-area-inset-bottom)}
+  .an-em .em-sticky.visible{display:block}
+  .an-em .em-sticky button.btn{width:auto}
+}
+</style>
+
+<div class="an-em" style="font-family: Inter, system-ui, sans-serif; color: #1e1b16; background: #ffffff; line-height: 1.5; font-size: 16px">
+
+{%- comment -%} Logo row {%- endcomment -%}
+<div style="border-bottom: 1px solid #e4ded3; background: #ffffff">
+<div class="wrap" style="display: flex; align-items: center; justify-content: center; gap: 10px; padding-top: 16px; padding-bottom: 16px; color: #1e1b16"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="none" stroke="#1e1b16" stroke-width="1.4"></circle><path d="M12 17s-5-3.1-5-6.4A2.7 2.7 0 0 1 12 9a2.7 2.7 0 0 1 5 1.6C17 13.9 12 17 12 17z" fill="#1e1b16"></path></svg><span class="serif" style="font-size: 20px">Anitya Labs</span></div>
+</div>
+<div style="background: #f6f1e8; color: #1e1b16; text-align: center; font-size: 14px; font-weight: 500; padding: 11px 16px">
+Free US shipping &middot; Ships within one business day &middot; No subscription
+</div>
+
+{%- comment -%} ======== HERO: gallery + buy box ======== {%- endcomment -%}
+<div class="wrap" style="padding-top: 48px; padding-bottom: 64px">
+<div class="grid2">
+
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div style="background: #f6f1e8; border-radius: 20px; height: 520px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 44px; box-sizing: border-box; position: relative" class="hero-stage">
+<img id="em-hero-img" class="hero-jar" src="{{ 'evening-magnesium-1.png' | asset_url }}" width="530" height="1000" loading="eager" alt="Evening Magnesium jar, Sandhya, magnesium glycinate, melatonin-free, 90 capsules" style="height: 370px; width: auto; filter: drop-shadow(0 12px 14px rgba(0,0,0,.14))">
+<div style="position: absolute; z-index: 3; top: 18px; left: 18px; background: #1e1b16; color: #efe9dc; border-radius: 50%; width: 92px; height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 10px; font-weight: 700; letter-spacing: 1px; line-height: 1.15">
+<span class="serif" style="font-size: 30px; font-weight: 400; letter-spacing: 0">60</span>DAY<br>GUARANTEE</div>
+</div>
+<div class="em-gallery-thumbs" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+<div style="background: #f6f1e8; border-radius: 12px; height: 120px; display: flex; align-items: center; justify-content: center; overflow: hidden"><img src="{{ 'evening-magnesium-1.png' | asset_url }}" data-full="{{ 'evening-magnesium-1.png' | asset_url }}" width="530" height="1000" loading="lazy" alt="Evening Magnesium, front of jar" style="height: 104px; width: auto" class="active"></div>
+<div style="background: #f6f1e8; border-radius: 12px; height: 120px; display: flex; align-items: center; justify-content: center; overflow: hidden"><img src="{{ 'evening-magnesium-2.png' | asset_url }}" data-full="{{ 'evening-magnesium-2.png' | asset_url }}" width="530" height="1000" loading="lazy" alt="Evening Magnesium, Supplement Facts" style="height: 104px; width: auto"></div>
+<div style="background: #f6f1e8; border-radius: 12px; height: 120px; display: flex; align-items: center; justify-content: center; overflow: hidden"><img src="{{ 'evening-magnesium-3.png' | asset_url }}" data-full="{{ 'evening-magnesium-3.png' | asset_url }}" width="530" height="1000" loading="lazy" alt="Evening Magnesium, suggested use" style="height: 104px; width: auto"></div>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 18px">
+<div class="kick">{{ section.settings.kicker }}</div>
+<h1 class="serif hero-h" style="font-size: 50px; line-height: 1.05; letter-spacing: -1px; margin: 0">{{ section.settings.heading }}</h1>
+<p style="font-size: 19px; margin: 0; color: #4a443a">{{ section.settings.subheading }}</p>
+<p style="margin: 0; color: #6b655a">{{ section.settings.claims_line }}</p>
+
+<div id="em-choose" style="font-weight: 600; margin-top: 6px">{{ section.settings.choose_label }}</div>
+{%- form 'product', product, id: 'em-product-form', class: 'em-form', novalidate: 'novalidate' -%}
+<div class="em-tiers" role="radiogroup" aria-labelledby="em-choose" style="display: flex; flex-direction: column; gap: 10px">
+{%- for block in tiers -%}
+{%- assign block_vid = block.settings.variant_id | plus: 0 -%}
+{%- assign variant = nil -%}
+{%- for v in product.variants -%}
+  {%- if v.id == block_vid -%}{%- assign variant = v -%}{%- break -%}{%- endif -%}
+{%- endfor -%}
+{%- if variant -%}
+<input type="radio" name="id" value="{{ variant.id }}" id="em-tier-{{ block.id }}" class="em-radio"{% if variant.id == default_variant.id %} checked{% endif %} data-name="{{ variant.title | escape }}" data-price="{{ variant.price | money_without_trailing_zeros | strip_html | escape }}" data-price-cents="{{ variant.price }}" data-sticky="{{ block.settings.sticky_detail | escape }}">
+<label class="tile" for="em-tier-{{ block.id }}" {{ block.shopify_attributes }}>
+<div>
+<div style="font-weight: 600; font-size: 17px">{{ variant.title }}</div>
+{%- if block.settings.tag != blank %}<div class="em-tag">{{ block.settings.tag }}</div>{%- endif %}
+{%- if block.settings.detail != blank %}
+<div style="font-size: 14px; color: #6b655a; margin-top: 4px">{{ block.settings.detail }}</div>
+{%- endif -%}
+</div>
+<div style="text-align: right"><div class="serif" style="font-size: 26px">{{ variant.price | money_without_trailing_zeros }}</div>{% if block.settings.per_evening != blank %}<div style="font-size: 13px; color: #6b655a">{{ block.settings.per_evening }}</div>{% endif %}</div>
+</label>
+{%- endif -%}
+{%- endfor %}
+</div>
+
+{%- if show_addon -%}
+<div class="em-addon">
+<label>
+<input type="checkbox" id="em-addon-cb" data-addon-id="{{ addon_id }}" data-addon-price="{{ addon_price_cents }}">
+<div>
+<div style="font-weight: 600">{{ section.settings.addon_label }}</div>
+<div style="font-size: 14px; color: #4a443a; margin-top: 4px">{{ section.settings.addon_detail }}</div>
+</div>
+</label>
+</div>
+{%- endif -%}
+
+<button type="submit" class="btn" id="em-hero-btn">Add to cart &middot; <span data-em-total>{{ default_price }}</span></button>
+{%- endform %}
+
+<div style="text-align: center; font-size: 14px; color: #4a443a; margin-top: -6px"><b>You pay <span data-em-total>{{ default_price }}</span> today, and that's the whole price.</b><br>Ships within one business day, free US shipping. No subscription.</div>
+<div style="font-size: 14px; background: #f6f1e8; border-radius: 10px; padding: 12px 14px"><b>60-day guarantee.</b> {{ section.settings.guarantee_short }}</div>
+<div style="font-size: 13px; color: #6b655a">{{ section.settings.app_line }}</div>
+</div>
+
+</div>
+</div>
+
+{%- comment -%} ======== DOES ANY OF THIS SOUND LIKE YOU? ======== {%- endcomment -%}
+<div style="background: #f6f1e8; color: #1e1b16">
+<div class="wrap" style="padding-top: 72px; padding-bottom: 72px">
+<h2 class="serif sec-h" style="font-size: 42px; line-height: 1.08; margin: 0 0 28px; max-width: 760px">{{ section.settings.sound_heading }}</h2>
+<ul style="margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; font-size: 17px; max-width: 640px">
+{%- assign sound_items = section.settings.sound_items | newline_to_br | split: '<br />' -%}
+{%- for item in sound_items -%}
+  {%- assign item_text = item | strip -%}
+  {%- if item_text != '' -%}
+  <li>{{ item_text }}</li>
+  {%- endif -%}
+{%- endfor -%}
+</ul>
+<p style="font-size: 17px; margin: 24px 0 0; color: #6b655a; max-width: 640px">{{ section.settings.sound_closing }}</p>
+</div>
+</div>
+
+{%- comment -%} ======== HOW IT WORKS ======== {%- endcomment -%}
+<div class="wrap" style="padding-top: 80px; padding-bottom: 80px">
+<h2 class="serif sec-h" style="font-size: 42px; margin: 0 0 32px">{{ section.settings.how_heading }}</h2>
+<div style="display: flex; flex-direction: column; gap: 22px; max-width: 640px">
+<div style="display: flex; gap: 16px; align-items: flex-start"><span style="flex: none; width: 36px; height: 36px; border-radius: 999px; background: #1e1b16; color: #efe9dc; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px">1</span><p style="margin: 0; font-size: 17px"><b>{{ section.settings.step1_title }}</b> {{ section.settings.step1_body }}</p></div>
+<div style="display: flex; gap: 16px; align-items: flex-start"><span style="flex: none; width: 36px; height: 36px; border-radius: 999px; background: #1e1b16; color: #efe9dc; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px">2</span><p style="margin: 0; font-size: 17px"><b>{{ section.settings.step2_title }}</b> {{ section.settings.step2_body }}</p></div>
+<div style="display: flex; gap: 16px; align-items: flex-start"><span style="flex: none; width: 36px; height: 36px; border-radius: 999px; background: #1e1b16; color: #efe9dc; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px">3</span><p style="margin: 0; font-size: 17px"><b>{{ section.settings.step3_title }}</b> {{ section.settings.step3_body }}</p></div>
+</div>
+
+{%- comment -%} App screen mockup {%- endcomment -%}
+<div style="margin-top: 28px; max-width: 400px; background: #ffffff; border: 1px solid #e4ded3; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+<div style="font-size: 11px; font-weight: 500; color: #6b655a">{{ section.settings.app_screen_label }}</div>
+<div class="serif" style="font-size: 24px; line-height: 1.1">{{ section.settings.app_screen_question }}</div>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px">
+{%- for d in weather_paths %}
+<div style="aspect-ratio: 1; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: {% if forloop.index0 == 2 %}#1e1b16{% else %}rgba(127,110,80,.10){% endif %}">
+<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="{% if forloop.index0 == 2 %}#efe9dc{% else %}#a0621c{% endif %}" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="{{ d }}"></path></svg>
+</div>
+{%- endfor %}
+</div>
+<div style="font-size: 13px; color: #6b655a">{{ section.settings.app_screen_streak }}</div>
+</div>
+</div>
+
+{%- comment -%} ======== WHY IT WORKS ======== {%- endcomment -%}
+<div style="background: #f6f1e8; color: #1e1b16">
+<div class="wrap" style="padding-top: 72px; padding-bottom: 72px">
+<h2 class="serif sec-h" style="font-size: 42px; line-height: 1.08; margin: 0 0 20px; max-width: 760px">{{ section.settings.why_heading }}</h2>
+<p style="font-size: 17px; margin: 0 0 14px; max-width: 640px">{{ section.settings.why_para_1 }}</p>
+<p style="font-size: 17px; margin: 0; max-width: 640px">{{ section.settings.why_para_2 }}</p>
+</div>
+</div>
+
+{%- comment -%} ======== WHAT'S IN THE JAR ======== {%- endcomment -%}
+<div class="wrap" style="padding-top: 80px; padding-bottom: 80px">
+<h2 class="serif sec-h" style="font-size: 42px; margin: 0 0 28px">{{ section.settings.jar_heading }}</h2>
+<div class="stat-grid" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px">
+<div style="background: #ffffff; border: 1px solid #e4ded3; border-radius: 14px; padding: 16px 18px"><span class="serif" style="display: block; font-size: 28px">{{ section.settings.stat1_value }}</span><span style="font-size: 14px; color: #6b655a">{{ section.settings.stat1_label }}</span></div>
+<div style="background: #ffffff; border: 1px solid #e4ded3; border-radius: 14px; padding: 16px 18px"><span class="serif" style="display: block; font-size: 28px">{{ section.settings.stat2_value }}</span><span style="font-size: 14px; color: #6b655a">{{ section.settings.stat2_label }}</span></div>
+<div style="background: #ffffff; border: 1px solid #e4ded3; border-radius: 14px; padding: 16px 18px"><span class="serif" style="display: block; font-size: 28px">{{ section.settings.stat3_value }}</span><span style="font-size: 14px; color: #6b655a">{{ section.settings.stat3_label }}</span></div>
+<div style="background: #ffffff; border: 1px solid #e4ded3; border-radius: 14px; padding: 16px 18px"><span class="serif" style="display: block; font-size: 28px">{{ section.settings.stat4_value }}</span><span style="font-size: 14px; color: #6b655a">{{ section.settings.stat4_label }}</span></div>
+</div>
+<div style="margin-top: 20px; border-radius: 20px; background: #f6f1e8; display: flex; justify-content: center; padding: 16px 0"><img src="{{ 'evening-magnesium-2.png' | asset_url }}" width="530" height="1000" loading="lazy" alt="Supplement Facts: magnesium 183 mg from 1,667 mg magnesium glycinate, serving size 2 capsules, 45 servings" style="height: 320px; width: auto"></div>
+<p style="font-size: 13px; color: #6b655a; margin: 16px 0 0">{{ section.settings.jar_ingredients }}</p>
+</div>
+
+{%- comment -%} ======== WHAT PEOPLE SAY ======== {%- endcomment -%}
+<div style="background: #ffffff; border-top: 1px solid #e4ded3">
+<div class="wrap" style="padding-top: 80px; padding-bottom: 80px">
+<h2 class="serif sec-h" style="font-size: 42px; line-height: 1.08; margin: 0 0 28px; max-width: 760px">{{ section.settings.quotes_heading }}</h2>
+<div style="display: flex; flex-direction: column; gap: 14px; max-width: 640px">
+{%- for block in quotes -%}
+<blockquote style="margin: 0; padding: 18px; background: #f6f1e8; border-radius: 14px" {{ block.shopify_attributes }}>
+<div class="serif" style="font-size: 22px; line-height: 1.25">"{{ block.settings.text }}"</div>
+<div style="font-size: 12px; color: #6b655a; font-weight: 600; margin-top: 8px">{{ block.settings.source }}</div>
+</blockquote>
+{%- endfor -%}
+</div>
+<p style="font-size: 17px; margin: 24px 0 0; color: #4a443a; max-width: 640px">{{ section.settings.quotes_closing }}</p>
+<p style="font-size: 12px; margin: 10px 0 0; color: #6b655a; max-width: 640px">{{ section.settings.quotes_qualifier }}</p>
+</div>
+</div>
+
+{%- comment -%} ======== NOT FOR EVERYONE ======== {%- endcomment -%}
+<div style="background: #f6f1e8; color: #1e1b16">
+<div class="wrap" style="padding-top: 72px; padding-bottom: 72px">
+<h2 class="serif sec-h" style="font-size: 42px; line-height: 1.08; margin: 0 0 20px; max-width: 760px">{{ section.settings.notfor_heading }}</h2>
+<p style="font-size: 17px; margin: 0 0 14px; max-width: 640px">{{ section.settings.notfor_para_1 }}</p>
+<p style="font-size: 17px; margin: 0 0 20px; max-width: 640px">{{ section.settings.notfor_para_2 }}</p>
+<div style="font-size: 15px; background: #ffffff; border-radius: 14px; padding: 16px 18px; max-width: 640px"><b>Not for:</b> {{ section.settings.notfor_box }}</div>
+</div>
+</div>
+
+{%- comment -%} ======== MORNING AND EVENING ======== {%- endcomment -%}
+<div class="wrap" style="padding-top: 80px; padding-bottom: 80px">
+<h2 class="serif sec-h" style="font-size: 42px; margin: 0 0 20px">{{ section.settings.crosssell_heading }}</h2>
+<p style="font-size: 17px; margin: 0 0 14px; max-width: 640px">{{ section.settings.crosssell_body }}</p>
+<a href="{{ section.settings.crosssell_link_url | default: '/products/calm-stack' }}" style="font-weight: 600; font-size: 17px">{{ section.settings.crosssell_link_text }}</a>
+</div>
+
+{%- comment -%} ======== IS IT WORTH THE MONEY? ======== {%- endcomment -%}
+<div style="background: #f6f1e8; color: #1e1b16">
+<div class="wrap" style="padding-top: 72px; padding-bottom: 72px">
+<div class="kick">{{ section.settings.price_kicker }}</div>
+<h2 class="serif sec-h" style="font-size: 42px; line-height: 1.08; margin: 10px 0 24px; max-width: 760px">{{ section.settings.price_heading }}</h2>
+<p style="font-size: 17px; margin: 0 0 14px; max-width: 640px">{{ section.settings.price_para_1 }}</p>
+<p style="font-size: 17px; margin: 0 0 14px; max-width: 640px">{{ section.settings.price_para_2 }}</p>
+<p style="font-size: 17px; margin: 0; color: #6b655a; max-width: 640px">{{ section.settings.price_para_3 }}</p>
+</div>
+</div>
+
+{%- comment -%} ======== FOUNDER ======== {%- endcomment -%}
+<div class="wrap" style="padding-top: 80px; padding-bottom: 80px">
+<div class="grid2">
+<div>
+<div class="kick">WHO MADE THIS</div>
+<div style="position: relative; border-radius: 16px; overflow: hidden; margin: 14px 0 0; aspect-ratio: 16 / 9; background: #1e1b16">
+<iframe src="https://www.youtube.com/embed/{{ section.settings.video_id }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy" title="Hi, I'm Geordie." style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0"></iframe>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 14px">
+<h2 class="serif sec-h" style="font-size: 42px; margin: 0">{{ section.settings.founder_heading }}</h2>
+<p style="font-size: 18px; margin: 0">{{ section.settings.founder_para_1 }}</p>
+<p style="font-size: 18px; margin: 0">{{ section.settings.founder_para_2 }}</p>
+<p style="font-size: 18px; margin: 0; color: #6b655a">{{ section.settings.founder_tagline }}</p>
+<p class="serif" style="font-style: italic; font-size: 22px; margin: 0">{{ section.settings.founder_name }}</p>
+</div>
+</div>
+</div>
+
+{%- comment -%} ======== WHAT TO EXPECT ======== {%- endcomment -%}
+<div style="background: #f6f1e8; color: #1e1b16">
+<div class="wrap" style="padding-top: 72px; padding-bottom: 72px">
+<div class="kick">{{ section.settings.expect_kicker }}</div>
+<h2 class="serif sec-h" style="font-size: 42px; margin: 10px 0 28px">{{ section.settings.expect_heading }}</h2>
+<div style="display: flex; flex-direction: column; max-width: 640px">
+{%- for step in timeline_steps -%}
+<div style="display: flex; gap: 18px; padding: 14px 0; border-top: 1px solid #e4ded3{% if forloop.last %}; border-bottom: 1px solid #e4ded3{% endif %}" {{ step.shopify_attributes }}>
+<div class="serif" style="width: 130px; font-size: 20px; color: #a0621c; flex-shrink: 0">{{ step.settings.title }}</div>
+<div>{{ step.settings.body }}</div>
+</div>
+{%- endfor -%}
+</div>
+</div>
+</div>
+
+{%- comment -%} ======== GUARANTEE ======== {%- endcomment -%}
+<div class="wrap" style="padding-top: 80px; padding-bottom: 80px">
+<div class="kick">{{ section.settings.guarantee_kicker }}</div>
+<h2 class="serif sec-h" style="font-size: 42px; margin: 10px 0 16px; max-width: 760px">{{ section.settings.guarantee_heading }}</h2>
+<p style="font-size: 18px; margin: 0; max-width: 640px">{{ section.settings.guarantee_body }}</p>
+</div>
+
+{%- comment -%} ======== FAQ ======== {%- endcomment -%}
+<div style="border-top: 1px solid #e4ded3">
+<div class="wrap" style="padding-top: 72px; padding-bottom: 40px">
+<h2 class="serif sec-h" style="font-size: 42px; margin: 0 0 20px">Questions</h2>
+<div style="display: flex; flex-direction: column; font-size: 17px">
+{%- for block in faqs -%}
+<details style="padding: 18px 0; border-top: 1px solid #e4ded3{% if forloop.last %}; border-bottom: 1px solid #e4ded3{% endif %}" {{ block.shopify_attributes }}>
+<summary>{{ block.settings.question }}<span class="em-faq-icon">+</span></summary>
+<div style="font-size: 15px; color: #4a443a; margin-top: 8px">{{ block.settings.answer }}</div>
+</details>
+{%- endfor -%}
+</div>
+</div>
+</div>
+
+{%- comment -%} ======== CLOSING CTA ======== {%- endcomment -%}
+<div class="wrap" style="padding-top: 40px; padding-bottom: 80px">
+<div class="dark" style="background: #1e1b16; color: #efe9dc; border-radius: 20px; padding: 36px 28px; text-align: center">
+<h2 class="serif" style="font-size: 32px; line-height: 1.12; margin: 0 auto 12px; max-width: 560px">{{ section.settings.close_heading }}</h2>
+<p style="margin: 0 0 22px; color: #d9d3c7">{{ section.settings.close_subheading }}</p>
+{%- form 'product', product, id: 'em-close-form', class: 'em-close-form', novalidate: 'novalidate' -%}
+<input type="hidden" name="id" value="{{ default_variant.id }}">
+<div style="max-width: 420px; margin: 0 auto">
+<button type="submit" class="btn" id="em-close-btn">Add to cart &middot; <span data-em-close-total>{{ default_price }}</span></button>
+</div>
+{%- endform -%}
+</div>
+</div>
+
+{%- comment -%} ======== FOOTER ======== {%- endcomment -%}
+<div style="border-top: 1px solid #e4ded3">
+<div class="wrap" style="padding-top: 28px; padding-bottom: 36px; font-size: 12px; color: #6b655a; text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center">
+<p style="max-width: 760px; margin: 0">*These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure or prevent any disease.</p>
+<div style="font-size: 13px; color: #1e1b16">Powered by Finn <svg width="12" height="12" viewBox="0 0 24 24" fill="#B4442C" role="img" aria-label="heart" style="vertical-align: middle"><path d="M12 21s-7-4.4-9.3-8.6C1 9 3 5.5 6.5 5.5c2 0 3.5 1.2 5.5 3.3 2-2.1 3.5-3.3 5.5-3.3C21 5.5 23 9 21.3 12.4 19 16.6 12 21 12 21z"></path></svg></div>
+<div>&copy; 2026 Anitya Labs</div>
+</div>
+</div>
+
+{%- comment -%} Phone add-to-cart bar {%- endcomment -%}
+<div class="dark em-sticky" id="em-sticky">
+<div class="wrap" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 12px; padding-bottom: 12px">
+<div style="font-size: 15px"><b data-em-name>{{ default_variant.title }}</b> &middot; <b style="color: #e9a85c" data-em-total>{{ default_price }}</b></div>
+<button type="button" class="btn" id="em-sticky-btn" style="padding: 12px 26px; font-size: 16px; white-space: nowrap; flex-shrink: 0">Add to cart</button>
+</div>
+</div>
+
+</div>
+
+<script>
+(function(){
+  var form = document.getElementById('em-product-form');
+  if (!form) return;
+  var root = form.closest('.an-em') || document;
+  var radios = form.querySelectorAll('input[name="id"]');
+  var heroBtn = document.getElementById('em-hero-btn');
+  var closeForm = document.getElementById('em-close-form');
+  var closeBtn = document.getElementById('em-close-btn');
+  var stickyBtn = document.getElementById('em-sticky-btn');
+  var addonCb = document.getElementById('em-addon-cb');
+  var addonPriceCents = addonCb ? parseInt(addonCb.dataset.addonPrice || '0', 10) : 0;
+  var addonId = addonCb ? parseInt(addonCb.dataset.addonId || '0', 10) : 0;
+
+  function setText(attr, value) {
+    root.querySelectorAll('[' + attr + ']').forEach(function(el) { el.textContent = value; });
+  }
+
+  function formatMoney(cents) {
+    var d = cents / 100;
+    return '$' + (d % 1 === 0 ? d : d.toFixed(2));
+  }
+
+  function selectedPriceCents() {
+    var cents = 0;
+    radios.forEach(function(r) { if (r.checked) cents = parseInt(r.dataset.priceCents, 10); });
+    return cents;
+  }
+
+  function totalCents() {
+    var t = selectedPriceCents();
+    if (addonCb && addonCb.checked) t += addonPriceCents;
+    return t;
+  }
+
+  function update() {
+    radios.forEach(function(r) {
+      if (!r.checked) return;
+      setText('data-em-name', r.dataset.name);
+    });
+    var total = formatMoney(totalCents());
+    setText('data-em-total', total);
+  }
+  radios.forEach(function(r) { r.addEventListener('change', update); });
+  if (addonCb) addonCb.addEventListener('change', update);
+  update();
+
+  function selectedId() {
+    var id = null;
+    radios.forEach(function(r) { if (r.checked) id = parseInt(r.value, 10); });
+    return id;
+  }
+
+  function doCheckout(variantId, includeAddon, fallbackForm) {
+    if (!variantId) return;
+    var btns = [heroBtn, closeBtn, stickyBtn].filter(Boolean);
+    btns.forEach(function(b) { b.disabled = true; });
+
+    var items = [{ id: variantId, quantity: 1 }];
+    if (includeAddon && addonCb && addonCb.checked && addonId) {
+      items.push({ id: addonId, quantity: 1 });
+    }
+
+    fetch('/cart/clear.js', { method: 'POST' })
+      .then(function() {
+        return fetch('/cart/add.js', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ items: items })
+        });
+      })
+      .then(function(r) {
+        if (!r.ok) throw new Error('cart add failed');
+        return r.json();
+      })
+      .then(function() {
+        window.location.href = '/checkout';
+      })
+      .catch(function() {
+        btns.forEach(function(b) { b.disabled = false; });
+        if (fallbackForm) fallbackForm.submit();
+      });
+  }
+
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    doCheckout(selectedId(), true, form);
+  });
+
+  if (closeForm) {
+    closeForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      var input = closeForm.querySelector('input[name="id"]');
+      doCheckout(input ? parseInt(input.value, 10) : null, false, closeForm);
+    });
+  }
+
+  if (stickyBtn) {
+    stickyBtn.addEventListener('click', function() { doCheckout(selectedId(), true, form); });
+  }
+
+  /* Phone bar visibility */
+  var stickyBar = document.getElementById('em-sticky');
+  if (stickyBar && heroBtn && 'IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        stickyBar.classList.toggle('visible', !entry.isIntersecting && entry.boundingClientRect.top < 0);
+      });
+    }, { threshold: 0 });
+    io.observe(heroBtn);
+  }
+
+  /* Gallery thumbnail swap */
+  var thumbs = root.querySelectorAll('.em-gallery-thumbs img');
+  var heroImg = document.getElementById('em-hero-img');
+  if (heroImg && thumbs.length) {
+    thumbs.forEach(function(t) {
+      t.addEventListener('click', function() {
+        heroImg.src = t.dataset.full || t.src;
+        heroImg.alt = t.alt;
+        thumbs.forEach(function(th) { th.classList.remove('active'); });
+        t.classList.add('active');
+      });
+    });
+  }
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Evening Magnesium",
+  "tag": "section",
+  "class": "anitya-evening-magnesium-section",
+  "settings": [
+    {"type":"header","content":"Hero"},
+    {"type":"text","id":"kicker","label":"Kicker","default":"EVENING MAGNESIUM · SANDHYA · DUSK"},
+    {"type":"text","id":"heading","label":"Heading","default":"Find out if magnesium suits you."},
+    {"type":"textarea","id":"subheading","label":"Subheading","default":"Two capsules of magnesium glycinate each evening. One tap in the free app. 45 evenings to see for yourself."},
+    {"type":"text","id":"claims_line","label":"Claims line","default":"Melatonin-free. One ingredient, no blend. Supports relaxation.*"},
+
+    {"type":"header","content":"Buy box"},
+    {"type":"text","id":"choose_label","label":"Choose label","default":"Choose your magnesium"},
+    {"type":"text","id":"addon_variant_id","label":"Morning Saffron variant ID","info":"Shopify variant ID for the Morning Saffron 1-jar. Leave blank to hide the add-on."},
+    {"type":"text","id":"addon_price","label":"Add-on price in cents","default":"3900","info":"3900 = $39."},
+    {"type":"text","id":"addon_label","label":"Add-on label","default":"Add the Morning Saffron jar · +$39"},
+    {"type":"textarea","id":"addon_detail","label":"Add-on detail","default":"88.5 mg saffron extract, one capsule each morning. Supports mood.* 60 mornings."},
+    {"type":"textarea","id":"guarantee_short","label":"Guarantee (buy box)","default":"Not for you? Email us within 60 days of delivery for a full refund, and keep the jar."},
+    {"type":"text","id":"app_line","label":"App line","default":"Free with every order: the Anitya app, one tap each evening."},
+
+    {"type":"header","content":"Does any of this sound like you?"},
+    {"type":"text","id":"sound_heading","label":"Heading","default":"Does any of this sound like you?"},
+    {"type":"textarea","id":"sound_items","label":"Items (one per line)","default":"You've taken magnesium for weeks and can't tell if it does anything.\nYou're not sure you even need it.\nHalf the internet swears by it, and half says it did nothing.\nYou only reach for it after a bad day.\nThe day ends, and you don't.\nYou're tired of being sold \"the best magnesium\"."},
+    {"type":"textarea","id":"sound_closing","label":"Closing line","default":"This jar won't settle that by telling you. Your own 45 evenings will."},
+
+    {"type":"header","content":"How it works"},
+    {"type":"text","id":"how_heading","label":"Heading","default":"How it works"},
+    {"type":"text","id":"step1_title","label":"Step 1 title","default":"Two capsules with your evening meal."},
+    {"type":"textarea","id":"step1_body","label":"Step 1 body","default":"That's the whole routine. Nothing to split across the day."},
+    {"type":"text","id":"step2_title","label":"Step 2 title","default":"One tap for how the evening felt."},
+    {"type":"textarea","id":"step2_body","label":"Step 2 body","default":"Ten seconds in the free Anitya app. No notifications."},
+    {"type":"text","id":"step3_title","label":"Step 3 title","default":"Look back at 45 evenings."},
+    {"type":"textarea","id":"step3_body","label":"Step 3 body","default":"Magnesium is quiet. Memory isn't a good judge of quiet things. A record is."},
+    {"type":"text","id":"app_screen_label","label":"App screen label","default":"Sample screen, not real results"},
+    {"type":"text","id":"app_screen_question","label":"App screen question","default":"How did this evening feel?"},
+    {"type":"text","id":"app_screen_streak","label":"App screen streak","default":"Evening 12 of 45 · streak 12"},
+
+    {"type":"header","content":"Why it works"},
+    {"type":"text","id":"why_heading","label":"Heading","default":"Why it works for some people and not others"},
+    {"type":"textarea","id":"why_para_1","label":"Paragraph 1","default":"About half of US adults get less magnesium from food than they need. A 2025 study of magnesium glycinate found the people who ate less of it noticed more."},
+    {"type":"textarea","id":"why_para_2","label":"Paragraph 2","default":"So if magnesium did nothing for you before, you may not have been short of it. Or you had no way to tell. 45 evenings and a record will show you which."},
+
+    {"type":"header","content":"What's in the jar"},
+    {"type":"text","id":"jar_heading","label":"Heading","default":"What's in the jar"},
+    {"type":"text","id":"stat1_value","label":"Stat 1 value","default":"183 mg"},
+    {"type":"text","id":"stat1_label","label":"Stat 1 label","default":"magnesium, 44% DV"},
+    {"type":"text","id":"stat2_value","label":"Stat 2 value","default":"1,667 mg"},
+    {"type":"text","id":"stat2_label","label":"Stat 2 label","default":"magnesium glycinate"},
+    {"type":"text","id":"stat3_value","label":"Stat 3 value","default":"0 mg"},
+    {"type":"text","id":"stat3_label","label":"Stat 3 label","default":"melatonin"},
+    {"type":"text","id":"stat4_value","label":"Stat 4 value","default":"2"},
+    {"type":"text","id":"stat4_label","label":"Stat 4 label","default":"capsules, once each evening"},
+    {"type":"textarea","id":"jar_ingredients","label":"Ingredients line","default":"Vegetarian capsules. Made in a cGMP facility in Utah. Other ingredients: hypromellose (capsule), magnesium stearate, silicon dioxide, rice flour."},
+
+    {"type":"header","content":"What people say"},
+    {"type":"text","id":"quotes_heading","label":"Heading","default":"What people say about magnesium"},
+    {"type":"textarea","id":"quotes_closing","label":"Closing line","default":"Some swear by it. Some feel nothing. That's why you get 45 evenings and a record, not a promise."},
+    {"type":"textarea","id":"quotes_qualifier","label":"Qualifier","default":"Real comments from Reddit's r/Supplements about magnesium glycinate in general, not about Anitya Labs. Quoted as written. Individual experiences vary."},
+
+    {"type":"header","content":"Not for everyone"},
+    {"type":"text","id":"notfor_heading","label":"Heading","default":"Magnesium isn't for everyone"},
+    {"type":"textarea","id":"notfor_para_1","label":"Paragraph 1","default":"We'd rather say it now. Some people find magnesium upsets their stomach, gives them vivid dreams for the first few nights, or leaves them wired instead of calm."},
+    {"type":"textarea","id":"notfor_para_2","label":"Paragraph 2","default":"If that's you, or it just isn't for you, email us within 60 days of delivery. Full refund. Keep the jar. Nothing to send back."},
+    {"type":"textarea","id":"notfor_box","label":"Not-for text","default":"under 18s, or if pregnant or nursing. Ask your doctor first if you take medication or have a medical condition."},
+
+    {"type":"header","content":"Morning and evening"},
+    {"type":"text","id":"crosssell_heading","label":"Heading","default":"Morning and evening"},
+    {"type":"textarea","id":"crosssell_body","label":"Body","default":"Morning Saffron is the start of the day: one capsule, supports mood.* Evening Magnesium is the end: two capsules, melatonin-free. Take either on its own, or both."},
+    {"type":"text","id":"crosssell_link_text","label":"Link text","default":"See Morning Saffron"},
+    {"type":"url","id":"crosssell_link_url","label":"Link URL","default":"/products/calm-stack"},
+
+    {"type":"header","content":"Is it worth the money?"},
+    {"type":"text","id":"price_kicker","label":"Kicker","default":"ABOUT THE PRICE"},
+    {"type":"text","id":"price_heading","label":"Heading","default":"Is it worth the money?"},
+    {"type":"textarea","id":"price_para_1","label":"Paragraph 1","default":"78¢ an evening for one jar. 52¢ with buy 2, get 1 free. Two capsules an evening, nothing else in them."},
+    {"type":"textarea","id":"price_para_2","label":"Paragraph 2","default":"Paying for something and never knowing if it did anything is the worst outcome. So you track it in the app, and if it's not for you, we refund you in full and you keep the jar."},
+    {"type":"textarea","id":"price_para_3","label":"Paragraph 3","default":"No subscription, so nothing to cancel. Free US shipping. Ships within one business day."},
+
+    {"type":"header","content":"Founder"},
+    {"type":"text","id":"video_id","label":"YouTube video ID","default":"4MZq9xogKqE","info":"The part after watch?v= in the YouTube URL."},
+    {"type":"text","id":"founder_heading","label":"Heading","default":"Hi, I'm Geordie."},
+    {"type":"textarea","id":"founder_para_1","label":"Paragraph 1","default":"Meditation and gratitude are what brought me through complex grief, cancer and losing everything professionally. Anitya is built around those two practices."},
+    {"type":"textarea","id":"founder_para_2","label":"Paragraph 2","default":"Evening Magnesium is the other end of the day: two capsules each evening, and one tap in the app to see what it does for you."},
+    {"type":"text","id":"founder_tagline","label":"Tagline","default":"2,900 mornings of meditation in a row."},
+    {"type":"text","id":"founder_name","label":"Name","default":"Geordie, Anitya Labs"},
+
+    {"type":"header","content":"What to expect"},
+    {"type":"text","id":"expect_kicker","label":"Kicker","default":"WHAT TO EXPECT"},
+    {"type":"text","id":"expect_heading","label":"Heading","default":"You decide by evening 45."},
+
+    {"type":"header","content":"Guarantee"},
+    {"type":"text","id":"guarantee_kicker","label":"Kicker","default":"THE GUARANTEE"},
+    {"type":"text","id":"guarantee_heading","label":"Heading","default":"Take it for 45 evenings."},
+    {"type":"textarea","id":"guarantee_body","label":"Body","default":"If it's not for you, email hello@anityalabs.com within 60 days of delivery for a full refund. No need to send anything back. Same guarantee on every order."},
+
+    {"type":"header","content":"Closing CTA"},
+    {"type":"text","id":"close_heading","label":"Heading","default":"45 evenings to find out, or your money back."},
+    {"type":"text","id":"close_subheading","label":"Subheading","default":"Buy 2, get 1 free. 135 evenings for $70. No subscription."}
+  ],
+  "blocks": [
+    {
+      "type": "tier",
+      "name": "Magnesium tier",
+      "limit": 2,
+      "settings": [
+        {"type":"text","id":"variant_id","label":"Shopify variant ID","info":"The numeric variant ID. Name and price come from the variant."},
+        {"type":"text","id":"detail","label":"Detail line"},
+        {"type":"text","id":"tag","label":"Tag (e.g. SAVE $35 · ONE JAR FREE)"},
+        {"type":"text","id":"per_evening","label":"Price per evening"},
+        {"type":"text","id":"sticky_detail","label":"Phone bar detail"}
+      ]
+    },
+    {
+      "type": "quote",
+      "name": "Reddit quote",
+      "settings": [
+        {"type":"textarea","id":"text","label":"Quote text"},
+        {"type":"text","id":"source","label":"Source"}
+      ]
+    },
+    {
+      "type": "faq",
+      "name": "FAQ",
+      "settings": [
+        {"type":"text","id":"question","label":"Question"},
+        {"type":"textarea","id":"answer","label":"Answer"}
+      ]
+    },
+    {
+      "type": "timeline",
+      "name": "Timeline step",
+      "settings": [
+        {"type":"text","id":"title","label":"Title (e.g. Evening 1)"},
+        {"type":"textarea","id":"body","label":"Body"}
+      ]
+    }
+  ]
+}
+{% endschema %}
