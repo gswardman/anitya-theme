@@ -1,12 +1,12 @@
 # STATE
 
-Updated: 3 Dec 2026 (cart-step live, cleanup branch open)
+Updated: 3 Dec 2026 (all merged, no open branches)
 
 ## Session log
 
-**Cleanup correction (3 Dec):** the 43 Dawn icon SVGs are kept. Dawn loads them by name through snippets/icon-accordion.liquid (icon- + block setting + .svg), so a filename search misses them. Branch now removes 12 files: 10 old images, snippets/anitya-signup.liquid, assets/component-progress-bar.css.
+**3 Dec 2026 (cleanup merged)** — `shop/cleanup-unused` merged to main (squash, `9778cdf`), branch deleted. Removed 12 unused files: 10 old product images, `snippets/anitya-signup.liquid`, `assets/component-progress-bar.css`. Dawn icon SVGs kept (loaded dynamically by `snippets/icon-accordion.liquid`). Pre-cleanup state: `archive/pre-cleanup-2026-12-03`.
 
-**3 Dec 2026 (go-live + cleanup)** — `shop/cart-step` merged to main (squash, `ef9a040`), tagged `live-2026-12-03`, branch deleted. Order summary sheet now live on the Morning Saffron page. Cleanup branch `shop/cleanup-unused` open with unused file deletions, waiting on Geordie to preview before merge. Shopify: rename rollback theme to `backup-live-2026-12-03`, delete old "PREVIEW cart-step" draft.
+**3 Dec 2026 (cart-step live)** — `shop/cart-step` merged to main (squash, `ef9a040`), tagged `live-2026-12-03`, branch deleted. Order summary sheet now live on the Morning Saffron page.
 
 **3 Dec 2026** — Evening Magnesium standalone page built and deployed (hidden). Product created in Shopify admin, published to Online Store only, no collections, no menu, seo.hidden = 1. URL: anityalabs.com/products/evening-magnesium. Sister page to Morning Saffron, all copy editable in theme editor. Saffron page unchanged. ODF: new SKUs (57226-824, 57226-824-3) not yet mapped — send product ID and variant IDs to Michael before ads point here.
 
@@ -14,7 +14,7 @@ Updated: 3 Dec 2026 (cart-step live, cleanup branch open)
 
 ## Current branch
 
-`shop/cleanup-unused` (commit `40c81c0`). Removes 55 unreferenced files (43 Dawn icon SVGs, 10 old product images, 1 snippet, 1 CSS). Pre-cleanup state tagged `archive/pre-cleanup-2026-12-03`. Waiting on: Geordie to connect a preview theme and check the site, then OK to merge to main.
+`main` only. No open branches. Working tree clean.
 
 ## What is live
 
