@@ -1,6 +1,6 @@
 # Anitya Labs theme
 
-Shopify theme for anityalabs.com. Dawn underneath, one custom section (`sections/anitya-home.liquid`) for the home page, email capture through Shopify's customer form (`snippets/anitya-signup.liquid`, tags `app-list` and `product-waitlist`).
+Shopify theme for anityalabs.com. Dawn underneath, custom sections for the home page (`sections/anitya-home.liquid`), Morning Saffron (`sections/anitya-calm-stack-v2.liquid`), and Evening Magnesium (`sections/anitya-evening-magnesium.liquid`).
 
 Pipeline: this repo is connected to the store through Shopify's GitHub integration. Push to `main` and the theme updates within a minute. Copy and images are also editable in Shopify's theme editor; edits made there are committed back to this repo by Shopify.
 
