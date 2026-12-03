@@ -29,13 +29,6 @@
             "source": "r/Supplements"
           }
         },
-        "quote_2": {
-          "type": "quote",
-          "settings": {
-            "text": "Now after 2 months...absoutely no difference. Maybe I wasn't even deficient?",
-            "source": "r/Supplements"
-          }
-        },
         "quote_3": {
           "type": "quote",
           "settings": {
@@ -167,7 +160,6 @@
         "tier_1",
         "tier_2",
         "quote_1",
-        "quote_2",
         "quote_3",
         "quote_4",
         "quote_5",
@@ -190,7 +182,12 @@
       "settings": {
         "video_id": "4MZq9xogKqE",
         "addon_variant_id": "68335831417223",
-        "addon_price": "3900"
+        "addon_price": "3900",
+        "sound_heading": "Everyone won't shut up about magnesium. So why can't you tell?",
+        "sound_items": "They say it changed everything. You've taken it for two months and can't name one thing.\nThey say \"it takes time\". You've given it time. How much more?\nThey say glycinate is \"the best form\". So did your last three jars.\nThey say \"just try it\". You did. You still don't know.\nYou rolled your eyes at all of it. And part of you still wants to be the one who finally gets it.",
+        "sound_closing": "<strong style=\"color: #1e1b16\">Here's what those people did differently.</strong> Every \"I finally understand\" post is from someone who kept going long enough to notice. Plenty stop at week two and never find out.<br><br>That's why every jar comes with the app: one tap each evening for 45 evenings, and you see it in your own record instead of guessing. If you still can't see it, you get every cent back and keep the jar.",
+        "quotes_closing": "",
+        "quotes_qualifier": ""
       }
     }
   },
