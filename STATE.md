@@ -1,8 +1,12 @@
 # STATE
 
-Updated: 3 Dec 2026
+Updated: 3 Dec 2026 (cleanup session)
 
 ## Session log
+
+**3 Dec 2026 (cleanup)** — Repo cleanup: `shop/cart-step` pushed to origin, 2 local-only tags pushed (`backup-pre-evening-magnesium-2026-12-03`, `archive/light-uniform`). PRs #1 and #2 already closed, code saved in `archive/dependabot-*` tags. Unused file audit complete (46 files confirmed unused, deletion list ready, waiting on Geordie). Waiting on: (1) connect preview theme to `shop/cart-step` in Shopify admin, (2) rename rollback theme to `backup-live-2026-11-27`, (3) approve unused file deletions.
+
+**3 Dec 2026 (later)** — Branch `shop/cart-step` pushed to origin (commit 5414290). Adds an order summary sheet between Add to cart and checkout on the Morning Saffron page (items, free US shipping, total, no subscription, ships in one business day with DHL tracking, 60-morning guarantee, Go to checkout button). Add to cart call unchanged. Waiting on: preview theme connected to `shop/cart-step`, then Geordie's OK to merge.
 
 **3 Dec 2026** — Evening Magnesium standalone page built and deployed (hidden). Product created in Shopify admin, published to Online Store only, no collections, no menu, seo.hidden = 1. URL: anityalabs.com/products/evening-magnesium. Sister page to Morning Saffron, all copy editable in theme editor. Saffron page unchanged. ODF: new SKUs (57226-824, 57226-824-3) not yet mapped — send product ID and variant IDs to Michael before ads point here.
 
@@ -10,7 +14,7 @@ Updated: 3 Dec 2026
 
 ## Current branch
 
-`main` only. Feature branch `shop/saffron-first` merged and deleted (local + remote). No stashes, no stale remotes.
+`shop/cart-step` (pushed, tracking `origin/shop/cart-step`). Waiting on preview theme + Geordie OK before merge to main.
 
 ## What is live
 

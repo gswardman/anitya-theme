@@ -96,6 +96,22 @@
 /* Add-to-cart bar, phones only, shown once the hero button has scrolled out of view */
 .an-cs2 .cs2-sticky{display:none}
 
+/* Order summary sheet: shown after Add to cart, before checkout (3 Dec 2026) */
+.an-cs2 .cs2-sheet{position:fixed;inset:0;z-index:1000;display:flex;align-items:flex-end;justify-content:center}
+.an-cs2 .cs2-sheet[hidden]{display:none}
+.an-cs2 .cs2-sheet-bg{position:absolute;inset:0;background:rgba(30,27,22,.45);opacity:0;transition:opacity .2s}
+.an-cs2 .cs2-sheet-panel{position:relative;width:100%;max-width:520px;background:#fbf8f2;color:#1e1b16;border-radius:18px 18px 0 0;padding:22px 22px calc(18px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .25s ease-out;max-height:92vh;overflow:auto}
+.an-cs2 .cs2-sheet.open .cs2-sheet-bg{opacity:1}
+.an-cs2 .cs2-sheet.open .cs2-sheet-panel{transform:translateY(0)}
+.an-cs2 .cs2-sheet-row{display:flex;justify-content:space-between;gap:12px;font-size:16px;padding:6px 0}
+.an-cs2 .cs2-sheet-total{display:flex;justify-content:space-between;font-weight:700;font-size:18px;border-top:1px solid #e4ded3;margin-top:6px;padding-top:10px}
+.an-cs2 .cs2-sheet-list{list-style:none;margin:14px 0;padding:0;font-size:15px;color:#4a443a}
+.an-cs2 .cs2-sheet-list li{padding:4px 0 4px 26px;position:relative}
+.an-cs2 .cs2-sheet-list li:before{content:"\2713";position:absolute;left:4px;color:#a0621c;font-weight:700}
+.an-cs2 .cs2-sheet-x{position:absolute;top:12px;right:14px;background:none;border:0;font-size:26px;line-height:1;color:#6b655a;cursor:pointer;padding:6px}
+.an-cs2 .cs2-sheet-keep{display:block;width:100%;background:none;border:0;color:#6b655a;font-size:15px;text-decoration:underline;margin-top:10px;padding:8px;cursor:pointer}
+@media (min-width:861px){.an-cs2 .cs2-sheet{align-items:center}.an-cs2 .cs2-sheet-panel{border-radius:18px}}
+
 @media (max-width:860px){
   .an-cs2 .mob{display:block !important}
   .an-cs2 .desk{display:none !important}
@@ -456,6 +472,26 @@ Free US shipping · Ships within one business day · No subscription
 </div>
 </div>
 
+{%- comment -%} Order summary sheet. Opens after Add to cart; its button goes to checkout. {%- endcomment -%}
+<div class="cs2-sheet" id="cs2-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="cs2-sheet-title">
+<div class="cs2-sheet-bg" data-cs2-sheet-close></div>
+<div class="cs2-sheet-panel">
+<button type="button" class="cs2-sheet-x" data-cs2-sheet-close aria-label="Close">&times;</button>
+<div class="serif" id="cs2-sheet-title" style="font-size: 26px; margin: 0 0 8px">Your order</div>
+<div data-cs2-sheet-lines></div>
+<div class="cs2-sheet-row"><span>Shipping</span><span>Free (US)</span></div>
+<div class="cs2-sheet-total"><span>Total today</span><span data-cs2-sheet-total></span></div>
+<ul class="cs2-sheet-list">
+<li><b>One payment.</b> No subscription, nothing renews.</li>
+<li><b>Ships within one business day</b> from Utah, with DHL tracking.</li>
+<li><b>60-morning guarantee.</b> Not for you? Full refund within 60 days of delivery. Keep the jar.</li>
+</ul>
+<button type="button" class="btn" id="cs2-sheet-go" style="width: 100%">Go to checkout · <span data-cs2-sheet-total></span></button>
+<div style="text-align: center; font-size: 13px; color: #6b655a; margin-top: 8px">Pay with Shop Pay, Apple Pay, Google Pay, PayPal or card.</div>
+<button type="button" class="cs2-sheet-keep" data-cs2-sheet-close>Keep reading</button>
+</div>
+</div>
+
 {%- comment -%} Add-to-cart bar for phones. Its button runs the same submit as the hero button. {%- endcomment -%}
 <div class="dark cs2-sticky" id="cs2-sticky">
 <div class="wrap" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 12px; padding-bottom: 12px">
@@ -521,6 +557,51 @@ Free US shipping · Ships within one business day · No subscription
     return id;
   }
 
+  /* ---- Order summary sheet (between Add to cart and checkout) ---- */
+  var sheet = document.getElementById('cs2-sheet');
+  var sheetGo = document.getElementById('cs2-sheet-go');
+  function openSheet(cart) {
+    var lines = sheet.querySelector('[data-cs2-sheet-lines]');
+    lines.innerHTML = '';
+    (cart.items || []).forEach(function(it) {
+      var name = (it.variant_title && it.variant_title !== 'Default Title') ? it.variant_title : it.product_title;
+      var row = document.createElement('div');
+      row.className = 'cs2-sheet-row';
+      var a = document.createElement('span');
+      a.textContent = name + (it.quantity > 1 ? ' \u00d7 ' + it.quantity : '');
+      var b = document.createElement('span');
+      b.textContent = formatMoney(it.final_line_price);
+      row.appendChild(a); row.appendChild(b);
+      lines.appendChild(row);
+    });
+    sheet.querySelectorAll('[data-cs2-sheet-total]').forEach(function(el) { el.textContent = formatMoney(cart.total_price); });
+    sheet.hidden = false;
+    document.documentElement.style.overflow = 'hidden';
+    requestAnimationFrame(function() { sheet.classList.add('open'); });
+    if (sheetGo) sheetGo.focus();
+  }
+  function closeSheet() {
+    sheet.classList.remove('open');
+    document.documentElement.style.overflow = '';
+    setTimeout(function() { sheet.hidden = true; }, 250);
+  }
+  if (sheet) {
+    sheet.querySelectorAll('[data-cs2-sheet-close]').forEach(function(el) { el.addEventListener('click', closeSheet); });
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && !sheet.hidden) closeSheet(); });
+  }
+  if (sheetGo) {
+    sheetGo.addEventListener('click', function() {
+      sheetGo.disabled = true;
+      sheetGo.textContent = 'Opening checkout\u2026';
+      window.location.href = '/checkout';
+    });
+    /* Back from checkout (page restored from cache): make the button usable again */
+    window.addEventListener('pageshow', function() {
+      sheetGo.disabled = false;
+      sheetGo.innerHTML = 'Go to checkout \u00b7 <span data-cs2-sheet-total>' + (sheet.querySelector('[data-cs2-sheet-total]') || {}).textContent + '</span>';
+    });
+  }
+
   /* ---- Direct-to-checkout: variant id(s) and quantity only ---- */
   function doCheckout(variantId, includeAddon, fallbackForm) {
     if (!variantId) return;
@@ -545,7 +626,14 @@ Free US shipping · Ships within one business day · No subscription
         return r.json();
       })
       .then(function() {
-        window.location.href = '/checkout';
+        if (!sheet) { window.location.href = '/checkout'; return; }
+        return fetch('/cart.js').then(function(r) { return r.json(); }).then(function(cart) {
+          btns.forEach(function(b) { b.disabled = false; });
+          openSheet(cart);
+        }, function() {
+          /* Item is in the cart but the summary could not load: go to checkout as before */
+          window.location.href = '/checkout';
+        });
       })
       .catch(function() {
         btns.forEach(function(b) { b.disabled = false; });
