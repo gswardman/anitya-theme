@@ -6,7 +6,7 @@
         "tier_1": {
           "type": "tier",
           "settings": {
-            "variant_id": "",
+            "variant_id": "68392220524935",
             "detail": "45 evenings, 78¢ an evening",
             "per_evening": "78¢ an evening",
             "sticky_detail": "1 jar · $35"
@@ -15,7 +15,7 @@
         "tier_2": {
           "type": "tier",
           "settings": {
-            "variant_id": "",
+            "variant_id": "68392220557703",
             "detail": "135 evenings, 52¢ an evening",
             "tag": "SAVE $35 · ONE JAR FREE",
             "per_evening": "52¢ an evening",

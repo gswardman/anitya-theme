@@ -1,8 +1,10 @@
 # STATE
 
-Updated: 27 Nov 2026, evening
+Updated: 3 Dec 2026
 
 ## Session log
+
+**3 Dec 2026** — Evening Magnesium standalone page built and deployed (hidden). Product created in Shopify admin, published to Online Store only, no collections, no menu, seo.hidden = 1. URL: anityalabs.com/products/evening-magnesium. Sister page to Morning Saffron, all copy editable in theme editor. Saffron page unchanged. ODF: new SKUs (57226-824, 57226-824-3) not yet mapped — send product ID and variant IDs to Michael before ads point here.
 
 **27 Nov 2026** — Saffron-first offer live (1 jar $39, buy 2 get 1 free $78, magnesium add-on $25). Pre-order wording gone, "Add to cart" fixed, old v1/v3 sections deleted, old pre-order theme backup deleted. Decision: no email to Michael yet; any weekend orders on the new SKUs get sorted with ODF support on Monday. Next: Tuesday 1 Dec, review ad numbers after Black Friday, then decide on budget.
 
@@ -28,6 +30,22 @@ Shopify product title changed from "The Calm Stack" to **"Morning Saffron"** (27
 
 Old variants (First Light $69, The Practice $118, The Season $159) still exist in Shopify but are not shown on the page.
 
+### Evening Magnesium (standalone product, 3 Dec 2026)
+
+Product ID: 16756765557127. Handle: `evening-magnesium`. URL: `/products/evening-magnesium`.
+Template: `product.evening-magnesium.json`. Section: `anitya-evening-magnesium.liquid`.
+Status: unlisted, Online Store only, hidden from search/sitemap (seo.hidden = 1), no collections, no menu.
+
+| Variant | ID | Price | SKU |
+|---|---|---|---|
+| 1 jar | 68392220524935 | $35 | 57226-824 |
+| Buy 2, get 1 free | 68392220557703 | $70 | 57226-824-3 |
+| Add-on: Morning Saffron 1 jar | 68335831417223 | +$39 | 57227-127 |
+
+Renders in theme assets: `evening-magnesium-1.png` (front), `evening-magnesium-2.png` (supplement facts), `evening-magnesium-3.png` (suggested use).
+
+Git backup tag: `backup-pre-evening-magnesium-2026-12-03`.
+
 ### Theme files changed
 
 - `sections/anitya-calm-stack-v2.liquid`: full rewrite for saffron-first. Variant lookup by ID, addon checkbox, dynamic total.
@@ -46,6 +64,8 @@ Old variants (First Light $69, The Practice $118, The Season $159) still exist i
 - `cb312eb`: copy rename — founder paragraph + reviews disclaimer say "Morning Saffron" instead of "The Calm Stack". STATE.md rewritten.
 - `0871386`: locale ATC text "Pre-order" → "Add to cart"; homepage shelf alt text updated.
 - `66e0a46`: deleted dead v1/v3 sections and templates (2,006 lines removed).
+- `315ec70`: Evening Magnesium section, template, and renders (variant IDs blank).
+- `[pending]`: fill variant IDs into template, update STATE.md.
 
 ### Theme backups
 
@@ -62,7 +82,8 @@ Old variants (First Light $69, The Practice $118, The Season $159) still exist i
 
 ## Still to do
 
-1. **ODF SKU mapping** — confirm new variant IDs and SKUs (57227-127, 57227-127-3, 57226-824) with Michael after Thanksgiving, before first real order ships.
+1. **ODF SKU mapping (saffron)** — confirm saffron variant IDs and SKUs (57227-127, 57227-127-3, 57226-824) with Michael.
+1. **ODF SKU mapping (magnesium)** — send Michael the new Evening Magnesium product ID (16756765557127), variant IDs (68392220524935, 68392220557703) and SKUs (57226-824, 57226-824-3) before any ads point to the page.
 2. **Addon channel visibility** — hide the Evening Magnesium add-on variant from FB/IG and Shop before any of those channels go on. Shopify does not support per-variant channel hiding in the admin UI. Options:
    - Hide via the Facebook & Instagram channel app catalogue settings
    - Use the Shopify Admin API to unpublish the variant from specific channels
