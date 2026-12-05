@@ -30,6 +30,19 @@
   else
     assign show_addon = true
   endif
+  assign tier2_block = tiers[1]
+  assign tier2_vid = tier2_block.settings.variant_id | plus: 0
+  assign tier2_variant = nil
+  for v in product.variants
+    if v.id == tier2_vid
+      assign tier2_variant = v
+      break
+    endif
+  endfor
+  assign tier2_price = tier2_variant.price | money_without_trailing_zeros
+  assign t1_cpm = default_variant.price | divided_by: 60
+  assign saving_cents = default_variant.price | times: 3 | minus: tier2_variant.price
+  assign saving_display = saving_cents | money_without_trailing_zeros
   assign weather_paths = 'M7 14h10a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 8 6.5 3.8 3.8 0 0 0 7 14zM9 17l-1 3M12.5 17l-1 3M16 17l-1 3|M7 17h10a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 8 9.5 3.8 3.8 0 0 0 7 17z|M9 5v1M5 9h1M6.2 6.2l.7.7M12 9a3 3 0 1 0-5.8 1M9 19h8a3 3 0 0 0 .3-6 4.2 4.2 0 0 0-7.9.6A2.8 2.8 0 0 0 9 19z|M4 20h16M7 20a5 5 0 0 1 10 0M12 9v2M6 12l1.4 1.4M18 12l-1.4 1.4|M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2|M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2 2M17.8 17.8l2 2M4.2 19.8l2-2M17.8 6.2l2-2' | split: '|'
 -%}
 
@@ -125,6 +138,33 @@
   .an-cs2 .cs2-sticky.visible{display:block}
   .an-cs2 .cs2-sticky button.btn{width:auto}
 }
+
+/* Phone hero: shown only at phone widths, replaces the gallery + headline on first screen */
+.an-cs2 .cs2-phone-hero{display:none}
+@media (max-width:749px){
+  .an-cs2 .cs2-phone-hero{display:flex;flex-direction:column;gap:14px;padding:24px 24px 0}
+  .an-cs2 .cs2-gallery-col{display:none !important}
+  .an-cs2 .cs2-hero-eyebrow,
+  .an-cs2 .cs2-hero-heading,
+  .an-cs2 .cs2-hero-subline{display:none !important}
+  .an-cs2 .cs2-phone-gallery{display:flex;gap:10px;align-items:stretch}
+  .an-cs2 .cs2-phone-main{flex:1;position:relative;background:#f6f1e8;border-radius:16px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .an-cs2 .cs2-phone-main img.cs2-phone-main-img{height:240px;width:auto;filter:drop-shadow(0 8px 10px rgba(0,0,0,.12))}
+  .an-cs2 .cs2-phone-thumbs{display:flex;flex-direction:column;gap:8px;width:80px;flex-shrink:0}
+  .an-cs2 .cs2-phone-thumb{background:#f6f1e8;border-radius:10px;height:72px;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;border:2px solid transparent}
+  .an-cs2 .cs2-phone-thumb img{height:60px;width:auto}
+  .an-cs2 .cs2-phone-thumb.active{border-color:#a0621c}
+  .an-cs2 .cs2-phone-thumb-caption{font-size:11px;color:#a0621c;text-align:center;font-weight:500;margin-top:-4px}
+  .an-cs2 .cs2-phone-badge{position:absolute;z-index:3;top:12px;left:12px;background:#1e1b16;color:#efe9dc;border-radius:50%;width:76px;height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:9px;font-weight:700;letter-spacing:.8px;line-height:1.15;text-decoration:none}
+  .an-cs2 .cs2-phone-badge:hover{color:#efe9dc}
+  .an-cs2 .cs2-phone-price{font-size:16px;font-weight:600;color:#1e1b16}
+  .an-cs2 .cs2-phone-bundle{background:#f6f1e8;border-radius:10px;padding:10px 14px;font-size:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .an-cs2 .cs2-phone-cta{display:block;text-align:center;background:#c9852f;color:#1e1b16;text-decoration:none;font-weight:600;font-size:16px;padding:16px 20px;border-radius:14px}
+  .an-cs2 .cs2-phone-cta:hover{background:#b8771f;color:#1e1b16}
+  .an-cs2 .cs2-phone-guarantee{font-size:14px;color:#4a443a}
+  .an-cs2 .cs2-phone-guarantee a{color:#a0621c}
+  .an-cs2 .cs2-phone-fda{font-size:11px;color:#6b655a;line-height:1.4}
+}
 </style>
 
 <div class="an-cs2" style="font-family: Inter, system-ui, sans-serif; color: #1e1b16; background: #ffffff; line-height: 1.5; font-size: 16px">
@@ -137,13 +177,37 @@
 Free US shipping · Ships within one business day · No subscription
 </div>
 
+{%- comment -%} Phone hero: headline, gallery, price, CTA on the first screen (max-width 749px) {%- endcomment -%}
+<div class="cs2-phone-hero">
+<div class="kick">MORNING SAFFRON · USHA</div>
+<h2 class="serif" style="font-size: 38px; line-height: 1.05; letter-spacing: -1px; margin: 0">One capsule of saffron each morning.</h2>
+<p style="font-size: 17px; margin: 0; color: #4a443a">88.5 mg saffron extract, one ingredient. Supports mood.*</p>
+<div class="cs2-phone-gallery">
+<div class="cs2-phone-main">
+<img id="cs2-phone-hero-img" class="cs2-phone-main-img" src="{{ 'calm-stack-saffron-1.png' | asset_url }}" width="530" height="1000" loading="eager" alt="Morning Saffron jar, Usha, dawn">
+<a href="#cs2-guarantee" class="cs2-phone-badge"><span class="serif" style="font-size: 24px; font-weight: 400; letter-spacing: 0">60</span>MORNING<br>GUARANTEE</a>
+</div>
+<div class="cs2-phone-thumbs">
+<div class="cs2-phone-thumb" data-full="{{ 'calm-stack-saffron-2.png' | asset_url }}"><img src="{{ 'calm-stack-saffron-2.png' | asset_url }}" width="530" height="1000" loading="lazy" alt="Supplement Facts" style="height: 60px; width: auto"></div>
+<div class="cs2-phone-thumb-caption">Read the label</div>
+<div class="cs2-phone-thumb" data-full="{{ 'calm-stack-saffron-3.png' | asset_url }}"><img src="{{ 'calm-stack-saffron-3.png' | asset_url }}" width="530" height="1000" loading="lazy" alt="Suggested use" style="height: 60px; width: auto"></div>
+<div class="cs2-phone-thumb active" data-full="{{ 'calm-stack-saffron-1.png' | asset_url }}"><img src="{{ 'calm-stack-saffron-1.png' | asset_url }}" width="530" height="1000" loading="lazy" alt="Morning Saffron, full jar" style="height: 60px; width: auto"></div>
+</div>
+</div>
+<div class="cs2-phone-price">{{ default_price }} a jar · 60 mornings · {{ t1_cpm }}¢ a morning</div>
+<div class="cs2-phone-bundle"><span class="cs2-tag">SAVE {{ saving_display }}</span> Buy 2, get 1 free: {{ tier2_price }} for 180 mornings</div>
+<a href="#cs2-choose" class="cs2-phone-cta">Choose your saffron</a>
+<div class="cs2-phone-guarantee"><a href="#cs2-guarantee">60-morning guarantee</a>: not for you? Full refund within 60 days of delivery, and keep the jar.</div>
+<div class="cs2-phone-fda">*These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease.</div>
+</div>
+
 <div class="wrap" style="padding-top: 48px; padding-bottom: 64px">
 <div class="grid2">
-<div style="display: flex; flex-direction: column; gap: 16px">
+<div class="cs2-gallery-col" style="display: flex; flex-direction: column; gap: 16px">
 <div style="background: #f6f1e8; border-radius: 20px; height: 520px; display: flex; align-items: flex-end; justify-content: center; gap: 28px; padding-bottom: 44px; box-sizing: border-box; position: relative" class="hero-stage">
 <img class="hero-jar" src="{{ 'calm-stack-saffron-1.png' | asset_url }}" width="530" height="1000" loading="eager" alt="Morning Saffron jar, Usha, dawn" style="height: 370px; width: auto; filter: drop-shadow(0 12px 14px rgba(0,0,0,.14))">
-<div style="position: absolute; z-index: 3; top: 18px; left: 18px; background: #1e1b16; color: #efe9dc; border-radius: 50%; width: 92px; height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 10px; font-weight: 700; letter-spacing: 1px; line-height: 1.15">
-<span class="serif" style="font-size: 30px; font-weight: 400; letter-spacing: 0">60</span>MORNING<br>GUARANTEE</div>
+<a href="#cs2-guarantee" style="position: absolute; z-index: 3; top: 18px; left: 18px; background: #1e1b16; color: #efe9dc; border-radius: 50%; width: 92px; height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 10px; font-weight: 700; letter-spacing: 1px; line-height: 1.15; text-decoration: none">
+<span class="serif" style="font-size: 30px; font-weight: 400; letter-spacing: 0">60</span>MORNING<br>GUARANTEE</a>
 </div>
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
 <div style="background: #f6f1e8; border-radius: 12px; height: 120px; display: flex; align-items: center; justify-content: center; overflow: hidden"><img src="{{ 'calm-stack-saffron-2.png' | asset_url }}" width="530" height="1000" loading="lazy" alt="Morning Saffron, Supplement Facts" style="height: 104px; width: auto"></div>
@@ -153,9 +217,9 @@ Free US shipping · Ships within one business day · No subscription
 </div>
 
 <div style="display: flex; flex-direction: column; gap: 18px">
-<div class="kick">MORNING SAFFRON · USHA</div>
-<h1 class="serif hero-h" style="font-size: 50px; line-height: 1.05; letter-spacing: -1px; margin: 0">One capsule of saffron each morning.</h1>
-<p style="font-size: 19px; margin: 0; color: #4a443a">88.5 mg saffron extract, one ingredient. Supports mood.*</p>
+<div class="kick cs2-hero-eyebrow">MORNING SAFFRON · USHA</div>
+<h1 class="serif hero-h cs2-hero-heading" style="font-size: 50px; line-height: 1.05; letter-spacing: -1px; margin: 0">One capsule of saffron each morning.</h1>
+<p class="cs2-hero-subline" style="font-size: 19px; margin: 0; color: #4a443a">88.5 mg saffron extract, one ingredient. Supports mood.*</p>
 
 {%- comment -%} App box with weather icons {%- endcomment -%}
 <div style="background: #f6f1e8; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
@@ -210,7 +274,7 @@ Free US shipping · Ships within one business day · No subscription
 <button type="submit" class="btn" id="cs2-hero-btn">Add to cart · <span data-cs2-total>{{ default_price }}</span></button>
 {%- endform %}
 <div style="text-align: center; font-size: 14px; color: #4a443a; margin-top: -6px"><b>You pay <span data-cs2-total>{{ default_price }}</span> today, and that's the whole price.</b> Ships within one business day, free US shipping. No subscription.</div>
-<div style="font-size: 14px; color: #4a443a"><b>60-morning guarantee.</b> Not for you? Full refund within 60 days of delivery, and keep the jar.</div>
+<div id="cs2-guarantee" style="font-size: 14px; color: #4a443a"><b>60-morning guarantee.</b> Not for you? Full refund within 60 days of delivery, and keep the jar.</div>
 <div style="font-size: 14px; color: #4a443a"><b>Free with every order:</b> the app for life, and 21 Mornings, a 21-day morning practice from Geordie.</div>
 
 <div style="font-size: 13px; color: #6b655a">Free US shipping · Ships within one business day · Made in a cGMP facility in Utah</div>
@@ -671,6 +735,28 @@ Free US shipping · Ships within one business day · No subscription
     }, { threshold: 0 });
     io.observe(heroBtn);
   }
+
+  /* ---- Phone hero: thumbnail tap-to-swap ---- */
+  var phoneHeroImg = document.getElementById('cs2-phone-hero-img');
+  var phoneThumbs = root.querySelectorAll('.cs2-phone-thumb[data-full]');
+  if (phoneHeroImg && phoneThumbs.length) {
+    phoneThumbs.forEach(function(th) {
+      th.addEventListener('click', function() {
+        phoneHeroImg.src = th.dataset.full;
+        phoneHeroImg.alt = th.querySelector('img').alt;
+        phoneThumbs.forEach(function(t) { t.classList.remove('active'); });
+        th.classList.add('active');
+      });
+    });
+  }
+
+  /* ---- Smooth scroll for phone hero links ---- */
+  root.querySelectorAll('a[href="#cs2-guarantee"], a[href="#cs2-choose"]').forEach(function(a) {
+    a.addEventListener('click', function(e) {
+      var target = document.getElementById(a.getAttribute('href').slice(1));
+      if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
+  });
 })();
 </script>
 
