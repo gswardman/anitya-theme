@@ -158,7 +158,8 @@
   .an-cs2 .cs2-phone-badge{position:absolute;z-index:3;top:12px;left:12px;background:#1e1b16;color:#efe9dc;border-radius:50%;width:76px;height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:9px;font-weight:700;letter-spacing:.8px;line-height:1.15;text-decoration:none}
   .an-cs2 .cs2-phone-badge:hover{color:#efe9dc}
   .an-cs2 .cs2-phone-price{font-size:16px;font-weight:600;color:#1e1b16}
-  .an-cs2 .cs2-phone-bundle{background:#f6f1e8;border-radius:10px;padding:10px 14px;font-size:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .an-cs2 .cs2-phone-bundle{background:#f6f1e8;border-radius:10px;padding:10px 36px 10px 14px;font-size:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;-webkit-appearance:none;appearance:none;border:0;font-family:inherit;color:inherit;cursor:pointer;min-height:44px;text-align:left;width:100%;box-sizing:border-box;position:relative}
+  .an-cs2 .cs2-phone-bundle-chevron{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:22px;color:#a0621c;font-weight:600;line-height:1}
   .an-cs2 .cs2-phone-cta{display:block;text-align:center;background:#c9852f;color:#1e1b16;text-decoration:none;font-weight:600;font-size:16px;padding:16px 20px;border-radius:14px}
   .an-cs2 .cs2-phone-cta:hover{background:#b8771f;color:#1e1b16}
   .an-cs2 .cs2-phone-guarantee{font-size:14px;color:#4a443a}
@@ -195,7 +196,7 @@ Free US shipping · Ships within one business day · No subscription
 </div>
 </div>
 <div class="cs2-phone-price">{{ default_price }} a jar · 60 mornings · {{ t1_cpm }}¢ a morning</div>
-<div class="cs2-phone-bundle"><span class="cs2-tag">SAVE {{ saving_display }}</span> Buy 2, get 1 free: {{ tier2_price }} for 180 mornings</div>
+<button type="button" class="cs2-phone-bundle" data-select-variant="{{ tier2_vid }}" aria-label="Buy 2, get 1 free: {{ tier2_price }} for 180 mornings"><span class="cs2-tag">SAVE {{ saving_display }}</span> Buy 2, get 1 free: {{ tier2_price }} for 180 mornings<span class="cs2-phone-bundle-chevron" aria-hidden="true">›</span></button>
 <a href="#cs2-choose" class="cs2-phone-cta">Choose your saffron</a>
 <div class="cs2-phone-guarantee"><a href="#cs2-guarantee">60-morning guarantee</a>: not for you? Full refund within 60 days of delivery, and keep the jar.</div>
 <div class="cs2-phone-fda">*These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease.</div>
@@ -734,6 +735,21 @@ Free US shipping · Ships within one business day · No subscription
       });
     }, { threshold: 0 });
     io.observe(heroBtn);
+  }
+
+  /* ---- Phone hero: offer box selects tier 2 and scrolls to buy box ---- */
+  var phoneBundle = root.querySelector('.cs2-phone-bundle[data-select-variant]');
+  if (phoneBundle) {
+    var bundleVid = phoneBundle.dataset.selectVariant;
+    phoneBundle.addEventListener('click', function() {
+      var targetRadio = form.querySelector('input[name="id"][value="' + bundleVid + '"]');
+      if (targetRadio) {
+        targetRadio.checked = true;
+        targetRadio.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      var choose = document.getElementById('cs2-choose');
+      if (choose) choose.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   }
 
   /* ---- Phone hero: thumbnail tap-to-swap ---- */
