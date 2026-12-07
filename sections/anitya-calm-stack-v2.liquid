@@ -142,27 +142,34 @@
 /* Phone hero: shown only at phone widths, replaces the gallery + headline on first screen */
 .an-cs2 .cs2-phone-hero{display:none}
 @media (max-width:749px){
-  .an-cs2 .cs2-phone-hero{display:flex;flex-direction:column;gap:14px;padding:24px 24px 0}
+  .an-cs2 .cs2-header .wrap{padding-top:8px !important;padding-bottom:8px !important;gap:8px !important}
+  .an-cs2 .cs2-header svg{width:20px !important;height:20px !important}
+  .an-cs2 .cs2-header .serif{font-size:16px !important}
+  .an-cs2 .cs2-ship{font-size:11px !important;padding:6px 16px !important}
+  .an-cs2 .cs2-phone-hero{display:flex;flex-direction:column;gap:8px;padding:14px 24px 0}
+  .an-cs2 .cs2-phone-hero h2{font-size:29px !important;line-height:1.08 !important}
+  .an-cs2 .cs2-phone-hero > p{font-size:14px !important}
   .an-cs2 .cs2-gallery-col{display:none !important}
   .an-cs2 .cs2-hero-eyebrow,
   .an-cs2 .cs2-hero-heading,
   .an-cs2 .cs2-hero-subline{display:none !important}
   .an-cs2 .cs2-phone-gallery{display:flex;gap:10px;align-items:stretch}
   .an-cs2 .cs2-phone-main{flex:1;position:relative;background:#f6f1e8;border-radius:16px;display:flex;align-items:center;justify-content:center;overflow:hidden}
-  .an-cs2 .cs2-phone-main img.cs2-phone-main-img{height:240px;width:auto;filter:drop-shadow(0 8px 10px rgba(0,0,0,.12))}
-  .an-cs2 .cs2-phone-thumbs{display:flex;flex-direction:column;gap:8px;width:80px;flex-shrink:0}
-  .an-cs2 .cs2-phone-thumb{background:#f6f1e8;border-radius:10px;height:72px;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;border:2px solid transparent}
-  .an-cs2 .cs2-phone-thumb img{height:60px;width:auto}
+  .an-cs2 .cs2-phone-main img.cs2-phone-main-img{height:180px;width:auto;filter:drop-shadow(0 8px 10px rgba(0,0,0,.12))}
+  .an-cs2 .cs2-phone-thumbs{display:flex;flex-direction:column;gap:6px;width:68px;flex-shrink:0}
+  .an-cs2 .cs2-phone-thumb{background:#f6f1e8;border-radius:8px;height:48px;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;border:2px solid transparent}
+  .an-cs2 .cs2-phone-thumb img{height:38px;width:auto}
   .an-cs2 .cs2-phone-thumb.active{border-color:#a0621c}
   .an-cs2 .cs2-phone-thumb-caption{font-size:11px;color:#a0621c;text-align:center;font-weight:500;margin-top:-4px}
-  .an-cs2 .cs2-phone-badge{position:absolute;z-index:3;top:12px;left:12px;background:#1e1b16;color:#efe9dc;border-radius:50%;width:76px;height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:9px;font-weight:700;letter-spacing:.8px;line-height:1.15;text-decoration:none}
+  .an-cs2 .cs2-phone-badge{position:absolute;z-index:3;top:10px;left:10px;background:#1e1b16;color:#efe9dc;border-radius:50%;width:60px;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:7.5px;font-weight:700;letter-spacing:.7px;line-height:1.15;text-decoration:none}
   .an-cs2 .cs2-phone-badge:hover{color:#efe9dc}
+  .an-cs2 .cs2-phone-badge-num{font-size:19px !important}
   .an-cs2 .cs2-phone-price{font-size:16px;font-weight:600;color:#1e1b16}
   .an-cs2 .cs2-phone-bundle{background:#f6f1e8;border-radius:10px;padding:10px 36px 10px 14px;font-size:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;-webkit-appearance:none;appearance:none;border:0;font-family:inherit;color:inherit;cursor:pointer;min-height:44px;text-align:left;width:100%;box-sizing:border-box;position:relative}
   .an-cs2 .cs2-phone-bundle-chevron{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:22px;color:#a0621c;font-weight:600;line-height:1}
-  .an-cs2 .cs2-phone-cta{display:block;text-align:center;background:#c9852f;color:#1e1b16;text-decoration:none;font-weight:600;font-size:16px;padding:16px 20px;border-radius:14px}
+  .an-cs2 .cs2-phone-cta{display:block;text-align:center;background:#c9852f;color:#1e1b16;text-decoration:none;font-weight:600;font-size:15px;padding:13px 20px;border-radius:14px;min-height:44px;box-sizing:border-box}
   .an-cs2 .cs2-phone-cta:hover{background:#b8771f;color:#1e1b16}
-  .an-cs2 .cs2-phone-guarantee{font-size:14px;color:#4a443a}
+  .an-cs2 .cs2-phone-guarantee{font-size:13px;color:#4a443a}
   .an-cs2 .cs2-phone-guarantee a{color:#a0621c}
   .an-cs2 .cs2-phone-fda{font-size:11px;color:#6b655a;line-height:1.4}
 }
@@ -171,10 +178,10 @@
 <div class="an-cs2" style="font-family: Inter, system-ui, sans-serif; color: #1e1b16; background: #ffffff; line-height: 1.5; font-size: 16px">
 
 {%- comment -%} Logo row: not a link, no nav, no cart icon {%- endcomment -%}
-<div style="border-bottom: 1px solid #e4ded3; background: #ffffff">
+<div class="cs2-header" style="border-bottom: 1px solid #e4ded3; background: #ffffff">
 <div class="wrap" style="display: flex; align-items: center; justify-content: center; gap: 10px; padding-top: 16px; padding-bottom: 16px; color: #1e1b16"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="none" stroke="#1e1b16" stroke-width="1.4"></circle><path d="M12 17s-5-3.1-5-6.4A2.7 2.7 0 0 1 12 9a2.7 2.7 0 0 1 5 1.6C17 13.9 12 17 12 17z" fill="#1e1b16"></path></svg><span class="serif" style="font-size: 20px">Anitya Labs</span></div>
 </div>
-<div style="background: #f6f1e8; color: #1e1b16; text-align: center; font-size: 14px; font-weight: 500; padding: 11px 16px">
+<div class="cs2-ship" style="background: #f6f1e8; color: #1e1b16; text-align: center; font-size: 14px; font-weight: 500; padding: 11px 16px">
 Free US shipping · Ships within one business day · No subscription
 </div>
 
@@ -186,7 +193,7 @@ Free US shipping · Ships within one business day · No subscription
 <div class="cs2-phone-gallery">
 <div class="cs2-phone-main">
 <img id="cs2-phone-hero-img" class="cs2-phone-main-img" src="{{ 'calm-stack-saffron-1.png' | asset_url }}" width="530" height="1000" loading="eager" alt="Morning Saffron jar, Usha, dawn">
-<a href="#cs2-guarantee" class="cs2-phone-badge"><span class="serif" style="font-size: 24px; font-weight: 400; letter-spacing: 0">60</span>MORNING<br>GUARANTEE</a>
+<a href="#cs2-guarantee" class="cs2-phone-badge"><span class="serif cs2-phone-badge-num" style="font-size: 24px; font-weight: 400; letter-spacing: 0">60</span>MORNING<br>GUARANTEE</a>
 </div>
 <div class="cs2-phone-thumbs">
 <div class="cs2-phone-thumb" data-full="{{ 'calm-stack-saffron-2.png' | asset_url }}"><img src="{{ 'calm-stack-saffron-2.png' | asset_url }}" width="530" height="1000" loading="lazy" alt="Supplement Facts" style="height: 60px; width: auto"></div>
