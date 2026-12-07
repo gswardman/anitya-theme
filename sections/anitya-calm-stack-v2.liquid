@@ -752,18 +752,21 @@ Free US shipping · Ships within one business day · No subscription
     });
   }
 
-  /* ---- Phone hero: thumbnail tap-to-swap ---- */
-  var phoneHeroImg = document.getElementById('cs2-phone-hero-img');
-  var phoneThumbs = root.querySelectorAll('.cs2-phone-thumb[data-full]');
-  if (phoneHeroImg && phoneThumbs.length) {
-    phoneThumbs.forEach(function(th) {
-      th.addEventListener('click', function() {
-        phoneHeroImg.src = th.dataset.full;
-        phoneHeroImg.alt = th.querySelector('img').alt;
-        phoneThumbs.forEach(function(t) { t.classList.remove('active'); });
-        th.classList.add('active');
+  /* ---- Phone hero: thumbnail tap-to-swap (phone only, skip on tablet/desktop) ---- */
+  if (window.matchMedia && window.matchMedia('(max-width: 749px)').matches) {
+    var phoneHeroImg = document.getElementById('cs2-phone-hero-img');
+    var phoneThumbs = root.querySelectorAll('.cs2-phone-thumb[data-full]');
+    if (phoneHeroImg && phoneThumbs.length) {
+      phoneThumbs.forEach(function(th) {
+        th.addEventListener('click', function() {
+          phoneHeroImg.src = th.dataset.full;
+          var thumbImg = th.querySelector('img');
+          if (thumbImg) phoneHeroImg.alt = thumbImg.alt;
+          phoneThumbs.forEach(function(t) { t.classList.remove('active'); });
+          th.classList.add('active');
+        });
       });
-    });
+    }
   }
 
   /* ---- Smooth scroll for phone hero links ---- */
