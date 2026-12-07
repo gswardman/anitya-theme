@@ -228,14 +228,14 @@ Free US shipping · Ships within one business day · No subscription
 <div class="grid2">
 <div class="cs2-gallery-col" style="display: flex; flex-direction: column; gap: 16px">
 <div style="background: #f6f1e8; border-radius: 20px; height: 520px; display: flex; align-items: flex-end; justify-content: center; gap: 28px; padding-bottom: 44px; box-sizing: border-box; position: relative" class="hero-stage">
-<img class="hero-jar" src="{{ 'calm-stack-saffron-1.png' | asset_url }}" width="530" height="1000" loading="eager" alt="Morning Saffron jar, Usha, dawn" style="height: 370px; width: auto; filter: drop-shadow(0 12px 14px rgba(0,0,0,.14))">
+<img id="cs2-desk-hero-img" class="hero-jar" src="{{ 'calm-stack-saffron-1.png' | asset_url }}" width="530" height="1000" loading="eager" alt="Morning Saffron jar, Usha, dawn" style="height: 370px; width: auto; filter: drop-shadow(0 12px 14px rgba(0,0,0,.14))">
 <a href="#cs2-guarantee" style="position: absolute; z-index: 3; top: 18px; left: 18px; background: #1e1b16; color: #efe9dc; border-radius: 50%; width: 92px; height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 10px; font-weight: 700; letter-spacing: 1px; line-height: 1.15; text-decoration: none">
 <span class="serif" style="font-size: 30px; font-weight: 400; letter-spacing: 0">60</span>MORNING<br>GUARANTEE</a>
 </div>
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
-<div style="background: #f6f1e8; border-radius: 12px; height: 120px; display: flex; align-items: center; justify-content: center; overflow: hidden"><img src="{{ 'calm-stack-saffron-2.png' | asset_url }}" width="530" height="1000" loading="lazy" alt="Morning Saffron, Supplement Facts" style="height: 104px; width: auto"></div>
-<div style="background: #f6f1e8; border-radius: 12px; height: 120px; display: flex; align-items: center; justify-content: center; overflow: hidden"><img src="{{ 'calm-stack-saffron-3.png' | asset_url }}" width="530" height="1000" loading="lazy" alt="Morning Saffron, suggested use" style="height: 104px; width: auto"></div>
-<div style="background: #f6f1e8; border-radius: 12px; height: 120px; display: flex; align-items: center; justify-content: center; overflow: hidden"><img src="{{ 'calm-stack-saffron-1.png' | asset_url }}" width="530" height="1000" loading="lazy" alt="Morning Saffron, full jar" style="height: 104px; width: auto"></div>
+<div class="cs2-desk-thumb" data-full="{{ 'calm-stack-saffron-2.png' | asset_url }}" style="background: #f6f1e8; border-radius: 12px; height: 120px; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer"><img src="{{ 'calm-stack-saffron-2.png' | asset_url }}" width="530" height="1000" loading="lazy" alt="Morning Saffron, Supplement Facts" style="height: 104px; width: auto"></div>
+<div class="cs2-desk-thumb" data-full="{{ 'calm-stack-saffron-3.png' | asset_url }}" style="background: #f6f1e8; border-radius: 12px; height: 120px; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer"><img src="{{ 'calm-stack-saffron-3.png' | asset_url }}" width="530" height="1000" loading="lazy" alt="Morning Saffron, suggested use" style="height: 104px; width: auto"></div>
+<div class="cs2-desk-thumb" data-full="{{ 'calm-stack-saffron-1.png' | asset_url }}" style="background: #f6f1e8; border-radius: 12px; height: 120px; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer"><img src="{{ 'calm-stack-saffron-1.png' | asset_url }}" width="530" height="1000" loading="lazy" alt="Morning Saffron, full jar" style="height: 104px; width: auto"></div>
 </div>
 </div>
 
@@ -790,6 +790,19 @@ Free US shipping · Ships within one business day · No subscription
         });
       });
     }
+  }
+
+  /* ---- Desktop gallery: thumbnail tap-to-swap ---- */
+  var deskHeroImg = document.getElementById('cs2-desk-hero-img');
+  var deskThumbs = root.querySelectorAll('.cs2-desk-thumb[data-full]');
+  if (deskHeroImg && deskThumbs.length) {
+    deskThumbs.forEach(function(th) {
+      th.addEventListener('click', function() {
+        deskHeroImg.src = th.dataset.full;
+        var thumbImg = th.querySelector('img');
+        if (thumbImg) deskHeroImg.alt = thumbImg.alt;
+      });
+    });
   }
 
   /* ---- Smooth scroll for phone hero links ---- */
