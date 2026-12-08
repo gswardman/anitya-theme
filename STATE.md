@@ -1,8 +1,10 @@
 # STATE
 
-Updated: 3 Dec 2026 (all merged, no open branches)
+Updated: 8 Dec 2026 (all merged, no open branches)
 
 ## Session log
+
+**5–8 Dec 2026 (phone hero live)** — `phone-hero-saffron` merged to main (`86ab60b`), tagged `live-2026-12-05`. Phone-only hero redesign on `/products/calm-stack`: headline moved above gallery, smaller gallery with side thumbnails (Supplement Facts first, "Read the label" caption), guarantee badge is now a link, dynamic price lines from Liquid variants, "Choose your saffron" scroll-to button, guarantee + FDA on first screen. Desktop unchanged. Follow-up commits (`fb776b7`–`b8f0020`) tightened the phone layout: offer box became a tappable button that selects buy-2-get-1 and scrolls to buy box, compact header/shipping bar at phone widths, desktop layout also compacted (smaller hero stage, tighter form spacing). Desktop thumbnail tap-to-swap added. Shopify sync commit `4b2a300`. Tagged `live-2026-12-07`, `live-2026-12-07b`.
 
 **3 Dec 2026 (cleanup merged)** — `shop/cleanup-unused` merged to main (squash, `9778cdf`), branch deleted. Removed 12 unused files: 10 old product images, `snippets/anitya-signup.liquid`, `assets/component-progress-bar.css`. Dawn icon SVGs kept (loaded dynamically by `snippets/icon-accordion.liquid`). Pre-cleanup state: `archive/pre-cleanup-2026-12-03`.
 
@@ -18,7 +20,7 @@ Updated: 3 Dec 2026 (all merged, no open branches)
 
 ## What is live
 
-Saffron-first offer on anityalabs.com/products/calm-stack (URL unchanged for Meta ads). Now includes order summary sheet between Add to cart and checkout.
+Saffron-first offer on anityalabs.com/products/calm-stack (URL unchanged for Meta ads). Order summary sheet between Add to cart and checkout. Phone hero redesign live since 5 Dec: headline above gallery, side thumbnails, dynamic price lines, "Choose your saffron" scroll-to CTA, guarantee + FDA on first screen. App box moved below Add to cart.
 
 Evening Magnesium on anityalabs.com/products/evening-magnesium (hidden, unlisted).
 
@@ -52,13 +54,16 @@ Renders in theme assets: `evening-magnesium-1.png` (front), `evening-magnesium-2
 
 ### Commits (recent)
 
+- `4b2a300`: Shopify sync after phone hero go-live.
+- `b8f0020`: Merge shop/offer-box-fix (offer box button, script guard, tighter phone hero).
+- `86ab60b`: Merge phone-hero-saffron (headline, gallery, price, CTA on first phone screen). Tagged `live-2026-12-05`.
 - `ef9a040`: Morning Saffron order summary sheet (squash merge of shop/cart-step). Tagged `live-2026-12-03`.
 - `315ec70`: Evening Magnesium section, template, and renders.
-- `c9c121d`: Wire Evening Magnesium variant IDs.
-- `66e0a46`: deleted dead v1/v3 sections and templates.
 
 ### Tags
 
+- `live-2026-12-07b`, `live-2026-12-07`: phone hero follow-up tightening.
+- `live-2026-12-05`: phone hero go-live.
 - `live-2026-12-03`: cart-step go-live.
 - `live-2026-11-19`, `live-2026-11-13`: earlier releases.
 - `backup-pre-evening-magnesium-2026-12-03`: state before evening magnesium was added.
@@ -67,9 +72,10 @@ Renders in theme assets: `evening-magnesium-1.png` (front), `evening-magnesium-2
 
 ## Still to do
 
-1. **ODF SKU mapping (saffron)** — confirm saffron variant IDs and SKUs (57227-127, 57227-127-3, 57226-824) with Michael.
-2. **ODF SKU mapping (magnesium)** — send Michael the new Evening Magnesium product ID (16756765557127), variant IDs (68392220524935, 68392220557703) and SKUs (57226-824, 57226-824-3) before any ads point to the page.
-3. **Addon channel visibility** — hide the Evening Magnesium add-on variant from FB/IG and Shop before any of those channels go on.
-4. **Uninstall PreProduct app** — Geordie, in Shopify admin. App embed is already disabled but the app is still installed.
-5. **Shopify themes** — rename rollback to `backup-live-2026-12-03`, delete old "PREVIEW cart-step" draft.
-6. **Cleanup merge** — preview `shop/cleanup-unused`, then merge to main.
+1. **Shopify backup** — duplicate the current live theme as `backup-live-2026-12-05` in Shopify admin (Themes → ⋯ → Duplicate → rename). Geordie, manual step — Shopify CLI auth not working from CLI.
+2. **Shopify theme cleanup** — delete any stray unpublished preview themes from 5–8 Dec (keep all backups).
+3. **ODF SKU mapping (saffron)** — confirm saffron variant IDs and SKUs (57227-127, 57227-127-3, 57226-824) with Michael.
+4. **ODF SKU mapping (magnesium)** — send Michael the new Evening Magnesium product ID (16756765557127), variant IDs (68392220524935, 68392220557703) and SKUs (57226-824, 57226-824-3) before any ads point to the page.
+5. **Addon channel visibility** — hide the Evening Magnesium add-on variant from FB/IG and Shop before any of those channels go on.
+6. **Uninstall PreProduct app** — Geordie, in Shopify admin. App embed is already disabled but the app is still installed.
+7. **Clarity baseline** — after 3–4 days, check: share reaching headline (was ~75%), share reaching buy box (was ~50%), label thumbnail taps, badge taps, $78 option share. Log go-live time in Ad Log.
