@@ -1,8 +1,10 @@
 # STATE
 
-Updated: 8 Dec 2026 (all merged, no open branches)
+Updated: 9 Dec 2026
 
 ## Session log
+
+**9 Dec 2026 (home page: "You're part of an experiment")** — `shop/home-experiment` merged to main (`a168c4a`), tagged `live-2026-12-09`. Full home page rewrite around the experiment concept per HOME-HERO-EXPERIMENT-BRIEF-2026-12-09. New sections: top label, Fraunces italic amber headline, subline, six colour Sun icon vibe row (PNGs from app.anityalabs.com, tap changes description line), CTA to app signup, handwritten experiment card (Caveat font, four numbered steps, dashed signature), week-one tiles (seven days with sample levels), dark-band Calm Shelf (Usha/Sandhya tiles with sunrise/moon icons). Removed: old hero (set switcher, outline icons, chart card), #app, #free, old #shelf. Kept: BF bar, fund, about, closing (button updated), footer. Mobile first single column, centred ~600px on desktop with ~1/3 larger type/icons. All copy editable in theme settings. Rollback: reset main to `archive/pre-home-experiment` and push.
 
 **5–8 Dec 2026 (phone hero live)** — `phone-hero-saffron` merged to main (`86ab60b`), tagged `live-2026-12-05`. Phone-only hero redesign on `/products/calm-stack`: headline moved above gallery, smaller gallery with side thumbnails (Supplement Facts first, "Read the label" caption), guarantee badge is now a link, dynamic price lines from Liquid variants, "Choose your saffron" scroll-to button, guarantee + FDA on first screen. Desktop unchanged. Follow-up commits (`fb776b7`–`b8f0020`) tightened the phone layout: offer box became a tappable button that selects buy-2-get-1 and scrolls to buy box, compact header/shipping bar at phone widths, desktop layout also compacted (smaller hero stage, tighter form spacing). Desktop thumbnail tap-to-swap added. Shopify sync commit `4b2a300`. Tagged `live-2026-12-07`, `live-2026-12-07b`.
 
@@ -16,9 +18,11 @@ Updated: 8 Dec 2026 (all merged, no open branches)
 
 ## Current branch
 
-`main` only. No open branches. Working tree clean.
+`main` only. `shop/home-experiment` merged. Working tree clean.
 
 ## What is live
+
+Home page: "You're part of an experiment" — six colour Sun vibe icons, experiment card, week tiles, Calm Shelf dark band, app signup CTA. Live since 9 Dec (`a168c4a`).
 
 Saffron-first offer on anityalabs.com/products/calm-stack (URL unchanged for Meta ads). Order summary sheet between Add to cart and checkout. Phone hero redesign live since 5 Dec: headline above gallery, side thumbnails, dynamic price lines, "Choose your saffron" scroll-to CTA, guarantee + FDA on first screen. App box moved below Add to cart.
 
@@ -54,6 +58,7 @@ Renders in theme assets: `evening-magnesium-1.png` (front), `evening-magnesium-2
 
 ### Commits (recent)
 
+- `a168c4a`: Merge shop/home-experiment ("You're part of an experiment" home page). Tagged `live-2026-12-09`.
 - `4b2a300`: Shopify sync after phone hero go-live.
 - `b8f0020`: Merge shop/offer-box-fix (offer box button, script guard, tighter phone hero).
 - `86ab60b`: Merge phone-hero-saffron (headline, gallery, price, CTA on first phone screen). Tagged `live-2026-12-05`.
@@ -62,6 +67,8 @@ Renders in theme assets: `evening-magnesium-1.png` (front), `evening-magnesium-2
 
 ### Tags
 
+- `live-2026-12-09`: home page experiment go-live.
+- `archive/pre-home-experiment`: main before the home page merge (rollback target).
 - `live-2026-12-07b`, `live-2026-12-07`: phone hero follow-up tightening.
 - `live-2026-12-05`: phone hero go-live.
 - `live-2026-12-03`: cart-step go-live.
@@ -69,6 +76,22 @@ Renders in theme assets: `evening-magnesium-1.png` (front), `evening-magnesium-2
 - `backup-pre-evening-magnesium-2026-12-03`: state before evening magnesium was added.
 - `archive/pre-cleanup-2026-12-03`: state before unused file cleanup (pending).
 - `archive/light-uniform`, `archive/home-page-2026-11-13`, `archive/diksha-fixes`, `archive/ga4-tracking`, `archive/dependabot-stale`, `archive/dependabot-checkout`: old branches preserved as tags.
+
+## How to deploy home page changes (from iPad or any browser)
+
+The live theme is connected to `gswardman/anitya-theme` branch `main` via the Shopify GitHub integration.
+
+1. **Make the code change** locally (or via Claude Code), commit to `main`, push to origin.
+2. **Open Shopify admin** → Online Store → Themes.
+3. On the live theme card, tap the **GitHub dropdown** (`anitya-theme/main ▾`).
+4. Tap **"Reset to latest commit"**. This forces Shopify to pull the latest `main`.
+5. Wait ~60s, then tap **"View logs"** to confirm **0 failed**.
+6. If the log shows errors (like "Liquid syntax error"), fix the code, push again, and repeat from step 4.
+7. Hard-refresh the storefront to see the change.
+
+**Key gotcha (9 Dec 2026):** Shopify Liquid does not allow filters inside bracket notation (`section.settings['key_' | append: i]`). Use `assign` first: `{%- assign k = 'key_' | append: i -%}` then `section.settings[k]`.
+
+**Key gotcha:** `templates/index.json` must match the section's schema. If you remove blocks from the section, remove them from `index.json` too, or Shopify silently keeps the old version.
 
 ## Still to do
 
