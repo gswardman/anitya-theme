@@ -182,7 +182,7 @@
     {%- for i in (1..6) -%}
       {%- assign vibe_word_key = 'vibe_word_' | append: i -%}
       <button class="vibe-btn{% if i == 4 %}" aria-pressed="true{% else %}" aria-pressed="false{% endif %}" type="button" data-n="{{ i }}" aria-label="{{ section.settings[vibe_word_key] }}, level {{ i }} of 6">
-        <img src="https://app.anityalabs.com/shared/v2/vibes/sun{{ i }}.png" width="40" height="40" alt="">
+        <img src="https://app.anityalabs.com/shared/v2/vibes/sun{{ i }}.svg" width="40" height="40" alt="">
       </button>
     {%- endfor -%}
   </div>
@@ -223,7 +223,7 @@
     {%- assign week_days = "Mon,Tue,Wed,Thu,Fri,Sat,Sun" | split: "," -%}
     {%- for i in (0..6) -%}
       <div class="week-tile">
-        <img src="https://app.anityalabs.com/shared/v2/vibes/sun{{ week_levels[i] }}.png" width="34" height="34" alt="">
+        <img src="https://app.anityalabs.com/shared/v2/vibes/sun{{ week_levels[i] }}.svg" width="34" height="34" alt="">
         <span>{{ week_days[i] }}</span>
       </div>
     {%- endfor -%}
