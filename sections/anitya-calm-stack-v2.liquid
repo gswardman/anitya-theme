@@ -174,12 +174,16 @@
   .an-cs2 .cs2-phone-fda{font-size:11px;color:#6b655a;line-height:1.4}
 }
 
-/* Desktop split: move vibe card, guarantee, free-with-order and trust line to left column */
-.cs2-right-movable{display:contents}
-.cs2-left-extras{display:none}
+/* Desktop split: CSS grid areas — four blocks in left column, buy in right */
+.cs2-hero-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
 @media(min-width:861px){
-  .cs2-right-movable{display:none}
-  .cs2-left-extras{display:flex;flex-direction:column;gap:18px;margin-top:18px}
+  .cs2-hero-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:56px;row-gap:18px;grid-template-areas:"gallery buy" "vibe buy" "guar buy" "free buy" "trust buy"}
+  .cs2-gallery-col{grid-area:gallery}
+  .cs2-buy-col{grid-area:buy}
+  .cs2-vibe-card{grid-area:vibe}
+  .cs2-guar{grid-area:guar}
+  .cs2-free{grid-area:free}
+  .cs2-trust{grid-area:trust}
 }
 
 /* Desktop / iPad landscape: compact layout so buy box fits viewport (Part B, 7 Dec 2026) */
@@ -233,7 +237,8 @@ Free US shipping · Ships within one business day · No subscription
 </div>
 
 <div class="wrap cs2-desk-wrap" style="padding-top: 48px; padding-bottom: 64px">
-<div class="grid2">
+<div class="cs2-hero-grid">
+{%- comment -%} Left column: gallery {%- endcomment -%}
 <div class="cs2-gallery-col" style="display: flex; flex-direction: column; gap: 16px">
 <div style="background: #f6f1e8; border-radius: 20px; height: 520px; display: flex; align-items: flex-end; justify-content: center; gap: 28px; padding-bottom: 44px; box-sizing: border-box; position: relative" class="hero-stage">
 <img id="cs2-desk-hero-img" class="hero-jar" src="{{ 'calm-stack-saffron-1.png' | asset_url }}" width="530" height="1000" loading="eager" alt="Morning Saffron jar, Usha, dawn" style="height: 370px; width: auto; filter: drop-shadow(0 12px 14px rgba(0,0,0,.14))">
@@ -245,25 +250,10 @@ Free US shipping · Ships within one business day · No subscription
 <div class="cs2-desk-thumb" data-full="{{ 'calm-stack-saffron-3.png' | asset_url }}" style="background: #f6f1e8; border-radius: 12px; height: 120px; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer"><img src="{{ 'calm-stack-saffron-3.png' | asset_url }}" width="530" height="1000" loading="lazy" alt="Morning Saffron, suggested use" style="height: 104px; width: auto"></div>
 <div class="cs2-desk-thumb" data-full="{{ 'calm-stack-saffron-1.png' | asset_url }}" style="background: #f6f1e8; border-radius: 12px; height: 120px; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer"><img src="{{ 'calm-stack-saffron-1.png' | asset_url }}" width="530" height="1000" loading="lazy" alt="Morning Saffron, full jar" style="height: 104px; width: auto"></div>
 </div>
-{%- comment -%} Desktop/iPad: vibe card, guarantee, trust line under the photos {%- endcomment -%}
-<div class="cs2-left-extras">
-<div style="background: #f6f1e8; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
-<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px">
-{%- for d in weather_paths %}
-<div style="aspect-ratio: 1; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: rgba(127,110,80,.10)">
-<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#a0621c" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="{{ d }}"></path></svg>
-</div>
-{%- endfor %}
-</div>
-<div style="font-size: 15px"><b>Track your vibe as you take it.</b> Each morning, tap how the day feels in the free Anitya app. Saffron is subtle, so by day 60 you can see your own pattern instead of guessing.</div>
-</div>
-<div style="font-size: 14px; color: #4a443a"><b>60-morning guarantee.</b> Not for you? Full refund within 60 days of delivery, and keep the jar.</div>
-<div style="font-size: 14px; color: #4a443a"><b>Free with every order:</b> the app for life, and 21 Mornings, a 21-day morning practice from Geordie.</div>
-<div style="font-size: 13px; color: #6b655a">Free US shipping · Ships within one business day · Made in a cGMP facility in Utah</div>
-</div>
 </div>
 
-<div style="display: flex; flex-direction: column; gap: 18px">
+{%- comment -%} Right column: buy form, price, saffron-is-subtle, gift box {%- endcomment -%}
+<div class="cs2-buy-col" style="display: flex; flex-direction: column; gap: 18px">
 <div class="kick cs2-hero-eyebrow">MORNING SAFFRON · USHA</div>
 <h1 class="serif hero-h cs2-hero-heading" style="font-size: 50px; line-height: 1.05; letter-spacing: -1px; margin: 0">One capsule of saffron each morning.</h1>
 <p class="cs2-hero-subline" style="font-size: 19px; margin: 0; color: #4a443a">88.5 mg saffron extract, one ingredient. Supports mood.*</p>
@@ -310,9 +300,11 @@ Free US shipping · Ships within one business day · No subscription
 
 <div style="font-size: 14px; color: #4a443a">Saffron is subtle and usually takes a few weeks to notice. Three jars give you six months to know if it's for you.</div>
 
-{%- comment -%} App box + guarantee + trust: shown on phone, hidden on desktop (duplicate in left col) {%- endcomment -%}
-<div class="cs2-right-movable">
-<div style="background: #f6f1e8; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 14px; background: #f6f1e8; border-radius: 10px; padding: 10px 14px">Giving it as a gift? It ships within one business day, free anywhere in the US.</div>
+</div>
+
+{%- comment -%} Four blocks: on desktop/iPad placed in left column via grid areas; on phone they follow the buy column {%- endcomment -%}
+<div class="cs2-vibe-card" style="background: #f6f1e8; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
 <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px">
 {%- for d in weather_paths %}
 <div style="aspect-ratio: 1; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: rgba(127,110,80,.10)">
@@ -323,13 +315,9 @@ Free US shipping · Ships within one business day · No subscription
 <div style="font-size: 15px"><b>Track your vibe as you take it.</b> Each morning, tap how the day feels in the free Anitya app. Saffron is subtle, so by day 60 you can see your own pattern instead of guessing.</div>
 </div>
 
-<div style="font-size: 14px; color: #4a443a"><b>60-morning guarantee.</b> Not for you? Full refund within 60 days of delivery, and keep the jar.</div>
-<div style="font-size: 14px; color: #4a443a"><b>Free with every order:</b> the app for life, and 21 Mornings, a 21-day morning practice from Geordie.</div>
-
-<div style="font-size: 13px; color: #6b655a">Free US shipping · Ships within one business day · Made in a cGMP facility in Utah</div>
-</div>
-<div style="font-size: 14px; background: #f6f1e8; border-radius: 10px; padding: 10px 14px">Giving it as a gift? It ships within one business day, free anywhere in the US.</div>
-</div>
+<div class="cs2-guar" style="font-size: 14px; color: #4a443a"><b>60-morning guarantee.</b> Not for you? Full refund within 60 days of delivery, and keep the jar.</div>
+<div class="cs2-free" style="font-size: 14px; color: #4a443a"><b>Free with every order:</b> the app for life, and 21 Mornings, a 21-day morning practice from Geordie.</div>
+<div class="cs2-trust" style="font-size: 13px; color: #6b655a">Free US shipping · Ships within one business day · Made in a cGMP facility in Utah</div>
 </div>
 </div>
 
