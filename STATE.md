@@ -93,6 +93,8 @@ The live theme is connected to `gswardman/anitya-theme` branch `main` via the Sh
 
 **Key gotcha:** `templates/index.json` must match the section's schema. If you remove blocks from the section, remove them from `index.json` too, or Shopify silently keeps the old version.
 
+**Key gotcha (10 Dec 2026):** Shopify `richtext` settings only accept `<p>`, `<br>`, `<strong>`, `<em>`, `<a>`, and list tags. No `<h2>`, no `target` attribute on links. Use `html` type instead if you need headings. Additionally, if a preview theme is first imported with an invalid schema (e.g. `<h2>` inside a `richtext` default), the theme can stay permanently 404 even after pushing a fix. The workaround is to delete the broken preview theme and reconnect under a new branch name.
+
 ## Still to do
 
 1. **Shopify backup** — duplicate the current live theme as `backup-live-2026-12-05` in Shopify admin (Themes → ⋯ → Duplicate → rename). Geordie, manual step — Shopify CLI auth not working from CLI.
