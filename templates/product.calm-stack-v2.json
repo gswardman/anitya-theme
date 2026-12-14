@@ -7,6 +7,7 @@
           "type": "tier",
           "settings": {
             "variant_id": "68335831417223",
+            "display_title": "1 jar, to try it",
             "detail": "60 mornings, 65¢ a morning",
             "per_morning": "65¢ a morning",
             "sticky_detail": "1 jar · $39"
@@ -16,16 +17,17 @@
           "type": "tier",
           "settings": {
             "variant_id": "68335831449991",
+            "display_title": "3 jars · Buy 2, get 1 free",
             "detail": "180 mornings, 43¢ a morning",
-            "tag": "SAVE $39 · ONE JAR FREE",
+            "tag": "ONE JAR FREE",
             "per_morning": "43¢ a morning",
             "sticky_detail": "3 jars · $78"
           }
         }
       },
       "block_order": [
-        "tier_1",
-        "tier_2"
+        "tier_2",
+        "tier_1"
       ],
       "settings": {
         "video_id": "4MZq9xogKqE",
