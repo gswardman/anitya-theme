@@ -11,8 +11,11 @@
   comment
     Look up each tier's variant by ID (from the block setting) instead of by
     position, because the old stack variants still sit at indices 0-2.
+    Default tier is tiers[0] (first in block_order). We also identify the
+    1-jar and 3-jar variants by comparing prices so the per-morning and
+    compare-price calculations are correct regardless of block order.
   endcomment
-  assign default_tier = tiers[0] | default: tiers[0]
+  assign default_tier = tiers[0]
   assign default_vid = default_tier.settings.variant_id | plus: 0
   assign default_variant = product.selected_or_first_available_variant
   for v in product.variants
@@ -40,8 +43,21 @@
     endif
   endfor
   assign tier2_price = tier2_variant.price | money_without_trailing_zeros
-  assign t1_cpm = default_variant.price | divided_by: 60
-  assign saving_cents = default_variant.price | times: 3 | minus: tier2_variant.price
+  comment -- Identify 1-jar and 3-jar by price so calculations work in any order -- endcomment
+  if default_variant.price <= tier2_variant.price
+    assign jar1_variant = default_variant
+    assign jar3_variant = tier2_variant
+  else
+    assign jar1_variant = tier2_variant
+    assign jar3_variant = default_variant
+  endif
+  assign jar1_price = jar1_variant.price | money_without_trailing_zeros
+  assign jar3_price = jar3_variant.price | money_without_trailing_zeros
+  assign jar1_cpm = jar1_variant.price | divided_by: 60
+  assign jar3_cpm = jar3_variant.price | divided_by: 180
+  assign compare_price_cents = jar1_variant.price | times: 3
+  assign compare_price = compare_price_cents | money_without_trailing_zeros
+  assign saving_cents = compare_price_cents | minus: jar3_variant.price
   assign saving_display = saving_cents | money_without_trailing_zeros
   assign weather_paths = 'M7 14h10a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 8 6.5 3.8 3.8 0 0 0 7 14zM9 17l-1 3M12.5 17l-1 3M16 17l-1 3|M7 17h10a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 8 9.5 3.8 3.8 0 0 0 7 17z|M9 5v1M5 9h1M6.2 6.2l.7.7M12 9a3 3 0 1 0-5.8 1M9 19h8a3 3 0 0 0 .3-6 4.2 4.2 0 0 0-7.9.6A2.8 2.8 0 0 0 9 19z|M4 20h16M7 20a5 5 0 0 1 10 0M12 9v2M6 12l1.4 1.4M18 12l-1.4 1.4|M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2|M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2 2M17.8 17.8l2 2M4.2 19.8l2-2M17.8 6.2l2-2' | split: '|'
 -%}
@@ -139,6 +155,9 @@
   .an-cs2 .cs2-sticky button.btn{width:auto}
 }
 
+/* Subtle-saffron explanation box (phone + desktop) */
+.an-cs2 .cs2-subtle-box{background:#f6f1e8;border-radius:10px;padding:14px;font-size:14px;line-height:1.5}
+
 /* Phone hero: shown only at phone widths, replaces the gallery + headline on first screen */
 .an-cs2 .cs2-phone-hero{display:none}
 @media (max-width:749px){
@@ -164,11 +183,19 @@
   .an-cs2 .cs2-phone-badge{position:absolute;z-index:3;top:10px;left:10px;background:#1e1b16;color:#efe9dc;border-radius:50%;width:60px;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:7.5px;font-weight:700;letter-spacing:.3px;line-height:1.15;text-decoration:none}
   .an-cs2 .cs2-phone-badge:hover{color:#efe9dc}
   .an-cs2 .cs2-phone-badge-num{font-size:19px !important}
-  .an-cs2 .cs2-phone-price{font-size:16px;font-weight:600;color:#1e1b16}
-  .an-cs2 .cs2-phone-bundle{background:#f6f1e8;border-radius:10px;padding:10px 36px 10px 14px;font-size:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;-webkit-appearance:none;appearance:none;border:0;font-family:inherit;color:inherit;cursor:pointer;min-height:44px;text-align:left;width:100%;box-sizing:border-box;position:relative}
-  .an-cs2 .cs2-phone-bundle-chevron{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:22px;color:#a0621c;font-weight:600;line-height:1}
-  .an-cs2 .cs2-phone-cta{display:block;text-align:center;background:#c9852f;color:#1e1b16;text-decoration:none;font-weight:600;font-size:15px;padding:13px 20px;border-radius:14px;min-height:44px;box-sizing:border-box}
-  .an-cs2 .cs2-phone-cta:hover{background:#b8771f;color:#1e1b16}
+  .an-cs2 .cs2-phone-jars{display:flex;align-items:flex-end;justify-content:center;position:relative;padding:6px 0}
+  .an-cs2 .cs2-phone-jars img{filter:drop-shadow(0 8px 10px rgba(0,0,0,.12))}
+  .an-cs2 .cs2-phone-jar-side{height:140px;width:auto}
+  .an-cs2 .cs2-phone-jar-centre{height:180px;width:auto;margin:0 -26px;position:relative;z-index:2}
+  .an-cs2 .cs2-phone-price-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .an-cs2 .cs2-phone-price-left{font-size:16px;font-weight:600;color:#1e1b16}
+  .an-cs2 .cs2-phone-price-sub{font-size:13px;font-weight:400;color:#6b655a}
+  .an-cs2 .cs2-phone-price-right{text-align:right;flex-shrink:0}
+  .an-cs2 .cs2-phone-price-big{font-size:30px;font-weight:300;line-height:1}
+  .an-cs2 .cs2-phone-price-compare{font-size:12px;color:#6b655a;text-decoration:line-through}
+  .an-cs2 .cs2-phone-amber-cta{display:block;text-align:center;background:#c9852f;color:#fff;text-decoration:none;font-weight:600;font-size:16px;padding:15px 20px;border-radius:14px;min-height:44px;box-sizing:border-box;border:0;width:100%;font-family:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
+  .an-cs2 .cs2-phone-amber-cta:hover{background:#b8771f;color:#fff}
+  .an-cs2 .cs2-phone-try-link{display:block;text-align:center;font-size:14px;color:#a0621c;text-decoration:underline;background:none;border:0;font-family:inherit;cursor:pointer;padding:4px;-webkit-appearance:none;appearance:none}
   .an-cs2 .cs2-phone-guarantee{font-size:13px;color:#4a443a}
   .an-cs2 .cs2-phone-guarantee a{color:#a0621c}
   .an-cs2 .cs2-phone-fda{font-size:11px;color:#6b655a;line-height:1.4}
@@ -219,7 +246,11 @@ Free US shipping · Ships within one business day · No subscription
 <p style="font-size: 17px; margin: 0; color: #4a443a">88.5 mg saffron extract, one ingredient. Supports mood.*</p>
 <div class="cs2-phone-gallery">
 <div class="cs2-phone-main">
-<img id="cs2-phone-hero-img" class="cs2-phone-main-img" src="{{ 'calm-stack-saffron-1.png' | asset_url }}" width="530" height="1000" loading="eager" alt="Morning Saffron jar, Usha, dawn">
+<div class="cs2-phone-jars" id="cs2-phone-jars-wrap">
+<img class="cs2-phone-jar-side" src="{{ 'calm-stack-saffron-1.png' | asset_url }}" width="530" height="1000" loading="eager" alt="">
+<img class="cs2-phone-jar-centre" src="{{ 'calm-stack-saffron-1.png' | asset_url }}" width="530" height="1000" loading="eager" alt="Three jars of Morning Saffron">
+<img class="cs2-phone-jar-side" src="{{ 'calm-stack-saffron-1.png' | asset_url }}" width="530" height="1000" loading="eager" alt="">
+</div>
 <a href="#cs2-guarantee" class="cs2-phone-badge"><span class="serif cs2-phone-badge-num" style="font-size: 24px; font-weight: 400; letter-spacing: 0">60</span>MORNING<br>GUARANTEE</a>
 </div>
 <div class="cs2-phone-thumbs">
@@ -229,9 +260,19 @@ Free US shipping · Ships within one business day · No subscription
 <div class="cs2-phone-thumb active" data-full="{{ 'calm-stack-saffron-1.png' | asset_url }}"><img src="{{ 'calm-stack-saffron-1.png' | asset_url }}" width="530" height="1000" loading="lazy" alt="Morning Saffron, full jar" style="height: 60px; width: auto"></div>
 </div>
 </div>
-<div class="cs2-phone-price">{{ default_price }} a jar · 60 mornings · {{ t1_cpm }}¢ a morning</div>
-<button type="button" class="cs2-phone-bundle" data-select-variant="{{ tier2_vid }}" aria-label="Buy 2, get 1 free: {{ tier2_price }} for 180 mornings"><span class="cs2-tag">SAVE {{ saving_display }}</span> Buy 2, get 1 free: {{ tier2_price }} for 180 mornings<span class="cs2-phone-bundle-chevron" aria-hidden="true">›</span></button>
-<a href="#cs2-choose" class="cs2-phone-cta">Choose your saffron</a>
+<div class="cs2-phone-price-row">
+<div>
+<div class="cs2-phone-price-left">3 jars · 180 mornings</div>
+<div class="cs2-phone-price-sub">Buy 2, get 1 free · {{ jar3_cpm }}¢ a morning</div>
+</div>
+<div class="cs2-phone-price-right">
+<div class="cs2-phone-price-big serif">{{ jar3_price }}</div>
+<div class="cs2-phone-price-compare">{{ compare_price }}</div>
+</div>
+</div>
+<div class="cs2-subtle-box">Saffron is subtle and usually takes a few weeks to notice. Three jars give it time. Tap how each morning feels in the free Anitya app, and see your own pattern instead of guessing.</div>
+<button type="button" class="cs2-phone-amber-cta" id="cs2-phone-3jar-btn">Get 3 jars · {{ jar3_price }}</button>
+<button type="button" class="cs2-phone-try-link" id="cs2-phone-try-1jar">Or try one jar: {{ jar1_price }} for 60 mornings</button>
 <div class="cs2-phone-guarantee"><a href="#cs2-guarantee">60-morning guarantee</a>: not for you? Full refund within 60 days of delivery, and keep the jar.</div>
 <div class="cs2-phone-fda">*These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease.</div>
 </div>
@@ -258,6 +299,7 @@ Free US shipping · Ships within one business day · No subscription
 <h1 class="serif hero-h cs2-hero-heading" style="font-size: 50px; line-height: 1.05; letter-spacing: -1px; margin: 0">One capsule of saffron each morning.</h1>
 <p class="cs2-hero-subline" style="font-size: 19px; margin: 0; color: #4a443a">88.5 mg saffron extract, one ingredient. Supports mood.*</p>
 
+<div class="cs2-subtle-box">Saffron is subtle and usually takes a few weeks to notice. Three jars give it time. Tap how each morning feels in the free Anitya app, and see your own pattern instead of guessing.</div>
 <div id="cs2-choose" style="font-weight: 600">Choose your saffron</div>
 {%- form 'product', product, id: 'cs2-product-form', class: 'cs2-form', novalidate: 'novalidate' -%}
 <div class="cs2-tiers" role="radiogroup" aria-labelledby="cs2-choose" style="display: flex; flex-direction: column; gap: 10px">
@@ -269,14 +311,15 @@ Free US shipping · Ships within one business day · No subscription
 {%- endfor -%}
 {%- if variant -%}
 <input type="radio" name="id" value="{{ variant.id }}" id="cs2-tier-{{ block.id }}" class="cs2-radio"{% if variant.id == default_variant.id %} checked{% endif %} data-name="{{ variant.title | escape }}" data-price="{{ variant.price | money_without_trailing_zeros | strip_html | escape }}" data-price-cents="{{ variant.price }}" data-sticky="{{ block.settings.sticky_detail | escape }}">
+{%- assign tile_title = block.settings.display_title | default: variant.title -%}
 <label class="tile" for="cs2-tier-{{ block.id }}" {{ block.shopify_attributes }}>
 <div>
-<div style="font-weight: 600; font-size: 17px">{{ variant.title }}{%- if block.settings.tag != blank %}<span class="cs2-tag">{{ block.settings.tag }}</span>{%- endif %}</div>
+<div style="font-weight: 600; font-size: 17px">{{ tile_title }}{%- if block.settings.tag != blank %}<span class="cs2-tag">{{ block.settings.tag }}</span>{%- endif %}</div>
 {%- if block.settings.detail != blank %}
 <div style="font-size: 14px; color: #6b655a">{{ block.settings.detail }}</div>
 {%- endif -%}
 </div>
-<div style="text-align: right"><div class="serif" style="font-size: 26px">{{ variant.price | money_without_trailing_zeros }}</div>{% if block.settings.per_morning != blank %}<div style="font-size: 13px; color: #6b655a">{{ block.settings.per_morning }}</div>{% endif %}</div>
+<div style="text-align: right"><div class="serif" style="font-size: 26px">{{ variant.price | money_without_trailing_zeros }}</div>{%- if variant.id == jar3_variant.id and compare_price_cents > variant.price %}<div style="font-size: 12px; color: #6b655a; text-decoration: line-through">{{ compare_price }}</div>{%- elsif block.settings.per_morning != blank %}<div style="font-size: 13px; color: #6b655a">{{ block.settings.per_morning }}</div>{%- endif %}</div>
 </label>
 {%- endif -%}
 {%- endfor %}
@@ -297,8 +340,6 @@ Free US shipping · Ships within one business day · No subscription
 <button type="submit" class="btn" id="cs2-hero-btn">Add to cart · <span data-cs2-total>{{ default_price }}</span></button>
 {%- endform %}
 <div style="text-align: center; font-size: 14px; color: #4a443a; margin-top: -6px"><b>You pay <span data-cs2-total>{{ default_price }}</span> today, and that's the whole price.</b> Ships within one business day, free US shipping. No subscription.</div>
-
-<div style="font-size: 14px; color: #4a443a">Saffron is subtle and usually takes a few weeks to notice. Three jars give you six months to know if it's for you.</div>
 
 <div style="font-size: 14px; background: #f6f1e8; border-radius: 10px; padding: 10px 14px">Giving it as a gift? It ships within one business day, free anywhere in the US.</div>
 </div>
@@ -643,7 +684,7 @@ Free US shipping · Ships within one business day · No subscription
   function update() {
     radios.forEach(function(r) {
       if (!r.checked) return;
-      setText('data-cs2-name', r.dataset.name);
+      setText('data-cs2-name', r.dataset.sticky || r.dataset.name);
     });
     var total = formatMoney(totalCents());
     setText('data-cs2-total', total);
@@ -774,15 +815,30 @@ Free US shipping · Ships within one business day · No subscription
     io.observe(heroBtn);
   }
 
-  /* ---- Phone hero: offer box selects tier 2 and scrolls to buy box ---- */
-  var phoneBundle = root.querySelector('.cs2-phone-bundle[data-select-variant]');
-  if (phoneBundle) {
-    var bundleVid = phoneBundle.dataset.selectVariant;
-    phoneBundle.addEventListener('click', function() {
-      var targetRadio = form.querySelector('input[name="id"][value="' + bundleVid + '"]');
-      if (targetRadio) {
-        targetRadio.checked = true;
-        targetRadio.dispatchEvent(new Event('change', { bubbles: true }));
+  /* ---- Phone hero: "Get 3 jars" button adds 3-jar variant and opens sheet ---- */
+  var phone3jarBtn = document.getElementById('cs2-phone-3jar-btn');
+  if (phone3jarBtn) {
+    phone3jarBtn.addEventListener('click', function() {
+      /* Make sure the 3-jar radio is selected so the sheet shows the right item */
+      var jar3Id = {{ jar3_variant.id }};
+      var jar3Radio = form.querySelector('input[name="id"][value="' + jar3Id + '"]');
+      if (jar3Radio && !jar3Radio.checked) {
+        jar3Radio.checked = true;
+        jar3Radio.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      doCheckout(jar3Id, false, form);
+    });
+  }
+
+  /* ---- Phone hero: "Or try one jar" ticks 1-jar and scrolls to buy box ---- */
+  var phoneTry1 = document.getElementById('cs2-phone-try-1jar');
+  if (phoneTry1) {
+    phoneTry1.addEventListener('click', function() {
+      var jar1Id = {{ jar1_variant.id }};
+      var jar1Radio = form.querySelector('input[name="id"][value="' + jar1Id + '"]');
+      if (jar1Radio) {
+        jar1Radio.checked = true;
+        jar1Radio.dispatchEvent(new Event('change', { bubbles: true }));
       }
       var choose = document.getElementById('cs2-choose');
       if (choose) choose.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -791,14 +847,32 @@ Free US shipping · Ships within one business day · No subscription
 
   /* ---- Phone hero: thumbnail tap-to-swap (phone only, skip on tablet/desktop) ---- */
   if (window.matchMedia && window.matchMedia('(max-width: 749px)').matches) {
-    var phoneHeroImg = document.getElementById('cs2-phone-hero-img');
+    var phoneJarsWrap = document.getElementById('cs2-phone-jars-wrap');
+    var phoneSingleImg = null; /* lazily created for non-jar thumbs */
     var phoneThumbs = root.querySelectorAll('.cs2-phone-thumb[data-full]');
-    if (phoneHeroImg && phoneThumbs.length) {
+    if (phoneJarsWrap && phoneThumbs.length) {
+      var phoneMain = phoneJarsWrap.parentNode;
       phoneThumbs.forEach(function(th) {
         th.addEventListener('click', function() {
-          phoneHeroImg.src = th.dataset.full;
-          var thumbImg = th.querySelector('img');
-          if (thumbImg) phoneHeroImg.alt = thumbImg.alt;
+          var isJarThumb = th.dataset.full.indexOf('saffron-1') !== -1;
+          if (isJarThumb) {
+            /* Show the 3-jar layout */
+            phoneJarsWrap.style.display = '';
+            if (phoneSingleImg) phoneSingleImg.style.display = 'none';
+          } else {
+            /* Show single image (supplement facts or suggested use) */
+            if (!phoneSingleImg) {
+              phoneSingleImg = document.createElement('img');
+              phoneSingleImg.className = 'cs2-phone-main-img';
+              phoneSingleImg.style.cssText = 'height:180px;width:auto;filter:drop-shadow(0 8px 10px rgba(0,0,0,.12))';
+              phoneMain.insertBefore(phoneSingleImg, phoneJarsWrap);
+            }
+            phoneSingleImg.src = th.dataset.full;
+            var thumbImg = th.querySelector('img');
+            if (thumbImg) phoneSingleImg.alt = thumbImg.alt;
+            phoneSingleImg.style.display = '';
+            phoneJarsWrap.style.display = 'none';
+          }
           phoneThumbs.forEach(function(t) { t.classList.remove('active'); });
           th.classList.add('active');
         });
@@ -848,6 +922,7 @@ Free US shipping · Ships within one business day · No subscription
       "limit": 2,
       "settings": [
         {"type":"text","id":"variant_id","label":"Shopify variant ID","info":"The numeric variant ID. The name and price come from the variant."},
+        {"type":"text","id":"display_title","label":"Display title","info":"Overrides the Shopify variant title on the tile. Leave blank to use the variant title."},
         {"type":"text","id":"detail","label":"Detail line"},
         {"type":"text","id":"tag","label":"Tag (e.g. SAVE $39)"},
         {"type":"text","id":"per_morning","label":"Price per morning"},
