@@ -8,13 +8,8 @@
 
 {%- liquid
   assign tiers = section.blocks | where: 'type', 'tier'
-  comment
-    Look up each tier's variant by ID (from the block setting) instead of by
-    position, because the old stack variants still sit at indices 0-2.
-    Default tier is tiers[0] (first in block_order). We also identify the
-    1-jar and 3-jar variants by comparing prices so the per-morning and
-    compare-price calculations are correct regardless of block order.
-  endcomment
+  # Look up each tier's variant by ID. Default is tiers[0] (first in block_order).
+  # We identify 1-jar and 3-jar by price so calculations work in any order.
   assign default_tier = tiers[0]
   assign default_vid = default_tier.settings.variant_id | plus: 0
   assign default_variant = product.selected_or_first_available_variant
@@ -43,9 +38,7 @@
     endif
   endfor
   assign tier2_price = tier2_variant.price | money_without_trailing_zeros
-  comment
-    Identify 1-jar and 3-jar by price so calculations work in any order.
-  endcomment
+  # Identify 1-jar and 3-jar by price so calculations work in any order
   if default_variant.price <= tier2_variant.price
     assign jar1_variant = default_variant
     assign jar3_variant = tier2_variant
