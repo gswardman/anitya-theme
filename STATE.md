@@ -1,8 +1,10 @@
 # STATE
 
-Updated: 9 Dec 2026
+Updated: 14 Dec 2026
 
 ## Session log
+
+**14 Dec 2026 (3 jars first, new copy, lab panel)** — `shop/three-jars-first` squash-merged to main (`4323169`), tagged `live-2026-12-14`. Full Calm Stack page rewrite: 3-jar tier ($78) first and ticked by default, 1-jar ($39) second as "1 jar, to try it". Phone hero: three-jar image display, price row, subtle box, amber "Get 3 jars" CTA, "Or try one jar" link. Desktop: subtle box above "Choose your saffron". New lab results panel (identity, heavy metals, microbes, Ethos Analytics). "What people say" rewritten with Reddit dark band, 6 new Amazon/Reddit quotes. App section: new P1, "six suns", 2 new bullets, email form under phone mockup. "Is it worth the money?" removed. Updated: Who it's for cards, jar lines, Day 60 copy, Who it's not for (bipolar, named meds), 5 new FAQs + updated existing. Sun icons replace old weather outlines. Backup: `backup-live-2026-12-14` tag and Shopify theme. Rollback: publish backup theme, revert merge on main.
 
 **9 Dec 2026 (home page: "You're part of an experiment")** — `shop/home-experiment` merged to main (`a168c4a`), tagged `live-2026-12-09`. Full home page rewrite around the experiment concept per HOME-HERO-EXPERIMENT-BRIEF-2026-12-09. New sections: top label, Fraunces italic amber headline, subline, six colour Sun icon vibe row (PNGs from app.anityalabs.com, tap changes description line), CTA to app signup, handwritten experiment card (Caveat font, four numbered steps, dashed signature), week-one tiles (seven days with sample levels), dark-band Calm Shelf (Usha/Sandhya tiles with sunrise/moon icons). Removed: old hero (set switcher, outline icons, chart card), #app, #free, old #shelf. Kept: BF bar, fund, about, closing (button updated), footer. Mobile first single column, centred ~600px on desktop with ~1/3 larger type/icons. All copy editable in theme settings. Rollback: reset main to `archive/pre-home-experiment` and push.
 
@@ -18,13 +20,13 @@ Updated: 9 Dec 2026
 
 ## Current branch
 
-`main` only. `shop/home-experiment` merged. Working tree clean.
+`main` only. `shop/three-jars-first` squash-merged. Working tree clean.
 
 ## What is live
 
 Home page: "You're part of an experiment" — six colour Sun vibe icons, experiment card, week tiles, Calm Shelf dark band, app signup CTA. Live since 9 Dec (`a168c4a`).
 
-Saffron-first offer on anityalabs.com/products/calm-stack (URL unchanged for Meta ads). Order summary sheet between Add to cart and checkout. Phone hero redesign live since 5 Dec: headline above gallery, side thumbnails, dynamic price lines, "Choose your saffron" scroll-to CTA, guarantee + FDA on first screen. App box moved below Add to cart.
+Calm Stack page on anityalabs.com/products/calm-stack (URL unchanged for Meta ads). 3-jar tier ($78) first and ticked by default, 1-jar ($39) as "1 jar, to try it". Phone hero: three-jar image, price row, subtle box, amber "Get 3 jars" CTA. Lab results panel (Ethos Analytics). New quotes section with Reddit dark band. "Is it worth the money?" removed. Order summary sheet between Add to cart and checkout. Live since 14 Dec (`4323169`).
 
 Evening Magnesium on anityalabs.com/products/evening-magnesium (hidden, unlisted).
 
@@ -58,6 +60,7 @@ Renders in theme assets: `evening-magnesium-1.png` (front), `evening-magnesium-2
 
 ### Commits (recent)
 
+- `4323169`: Calm Stack page: 3 jars first, new copy, lab panel (squash merge of shop/three-jars-first). Tagged `live-2026-12-14`.
 - `a168c4a`: Merge shop/home-experiment ("You're part of an experiment" home page). Tagged `live-2026-12-09`.
 - `4b2a300`: Shopify sync after phone hero go-live.
 - `b8f0020`: Merge shop/offer-box-fix (offer box button, script guard, tighter phone hero).
@@ -67,6 +70,9 @@ Renders in theme assets: `evening-magnesium-1.png` (front), `evening-magnesium-2
 
 ### Tags
 
+- `live-2026-12-14`: 3 jars first, new copy, lab panel go-live.
+- `backup-live-2026-12-14`: main before the 14 Dec merge (rollback target).
+- `archive/three-jars-first`: branch preserved before deletion.
 - `live-2026-12-09`: home page experiment go-live.
 - `archive/pre-home-experiment`: main before the home page merge (rollback target).
 - `live-2026-12-07b`, `live-2026-12-07`: phone hero follow-up tightening.
