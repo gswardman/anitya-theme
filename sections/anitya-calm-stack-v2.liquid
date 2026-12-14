@@ -157,6 +157,7 @@
 
 /* Subtle-saffron explanation box (phone + desktop) */
 .an-cs2 .cs2-subtle-box{background:#f6f1e8;border-radius:10px;padding:14px;font-size:14px;line-height:1.5}
+@media (max-width:749px){.an-cs2 .cs2-buy-col .cs2-subtle-box{display:none}}
 
 /* Phone hero: shown only at phone widths, replaces the gallery + headline on first screen */
 .an-cs2 .cs2-phone-hero{display:none}
@@ -193,8 +194,8 @@
   .an-cs2 .cs2-phone-price-right{text-align:right;flex-shrink:0}
   .an-cs2 .cs2-phone-price-big{font-size:30px;font-weight:300;line-height:1}
   .an-cs2 .cs2-phone-price-compare{font-size:12px;color:#6b655a;text-decoration:line-through}
-  .an-cs2 .cs2-phone-amber-cta{display:block;text-align:center;background:#c9852f;color:#fff;text-decoration:none;font-weight:600;font-size:16px;padding:15px 20px;border-radius:14px;min-height:44px;box-sizing:border-box;border:0;width:100%;font-family:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
-  .an-cs2 .cs2-phone-amber-cta:hover{background:#b8771f;color:#fff}
+  .an-cs2 .cs2-phone-amber-cta{display:block;text-align:center;background:#c9852f;color:#1e1b16;text-decoration:none;font-weight:600;font-size:16px;padding:15px 20px;border-radius:14px;min-height:44px;box-sizing:border-box;border:0;width:100%;font-family:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
+  .an-cs2 .cs2-phone-amber-cta:hover{background:#b8771f;color:#1e1b16}
   .an-cs2 .cs2-phone-try-link{display:block;text-align:center;font-size:14px;color:#a0621c;text-decoration:underline;background:none;border:0;font-family:inherit;cursor:pointer;padding:4px;-webkit-appearance:none;appearance:none}
   .an-cs2 .cs2-phone-guarantee{font-size:13px;color:#4a443a}
   .an-cs2 .cs2-phone-guarantee a{color:#a0621c}
@@ -684,7 +685,7 @@ Free US shipping · Ships within one business day · No subscription
   function update() {
     radios.forEach(function(r) {
       if (!r.checked) return;
-      setText('data-cs2-name', r.dataset.sticky || r.dataset.name);
+      setText('data-cs2-name', r.dataset.name);
     });
     var total = formatMoney(totalCents());
     setText('data-cs2-total', total);
