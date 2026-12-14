@@ -43,7 +43,9 @@
     endif
   endfor
   assign tier2_price = tier2_variant.price | money_without_trailing_zeros
-  comment -- Identify 1-jar and 3-jar by price so calculations work in any order -- endcomment
+  comment
+    Identify 1-jar and 3-jar by price so calculations work in any order.
+  endcomment
   if default_variant.price <= tier2_variant.price
     assign jar1_variant = default_variant
     assign jar3_variant = tier2_variant
