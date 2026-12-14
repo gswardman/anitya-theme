@@ -54,7 +54,6 @@
   assign compare_price = compare_price_cents | money_without_trailing_zeros
   assign saving_cents = compare_price_cents | minus: jar3_variant.price
   assign saving_display = saving_cents | money_without_trailing_zeros
-  assign weather_paths = 'M7 14h10a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 8 6.5 3.8 3.8 0 0 0 7 14zM9 17l-1 3M12.5 17l-1 3M16 17l-1 3|M7 17h10a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 8 9.5 3.8 3.8 0 0 0 7 17z|M9 5v1M5 9h1M6.2 6.2l.7.7M12 9a3 3 0 1 0-5.8 1M9 19h8a3 3 0 0 0 .3-6 4.2 4.2 0 0 0-7.9.6A2.8 2.8 0 0 0 9 19z|M4 20h16M7 20a5 5 0 0 1 10 0M12 9v2M6 12l1.4 1.4M18 12l-1.4 1.4|M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2|M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2 2M17.8 17.8l2 2M4.2 19.8l2-2M17.8 6.2l2-2' | split: '|'
 -%}
 
 {% # theme-check-disable RemoteAsset %}
@@ -343,9 +342,9 @@ Free US shipping · Ships within one business day · No subscription
 {%- comment -%} Four blocks: on desktop/iPad placed in left column via grid areas; on phone they follow the buy column {%- endcomment -%}
 <div class="cs2-vibe-card" style="background: #f6f1e8; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
 <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px">
-{%- for d in weather_paths %}
+{%- for i in (1..6) %}
 <div style="aspect-ratio: 1; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: rgba(127,110,80,.10)">
-<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#a0621c" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="{{ d }}"></path></svg>
+<img src="https://app.anityalabs.com/shared/v2/vibes/sun{{ i }}.svg" width="36" height="36" alt="" loading="lazy">
 </div>
 {%- endfor %}
 </div>
@@ -481,9 +480,9 @@ Free US shipping · Ships within one business day · No subscription
 <div style="font-size: 11px; font-weight: 700; letter-spacing: 2px; color: #a0621c">ANITYA · MORNING 9</div>
 <div class="serif" style="font-size: 26px; line-height: 1.1">How does this morning feel?</div>
 <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px">
-{%- for d in weather_paths %}
-<div style="aspect-ratio: 1; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: {% if forloop.index0 == 3 %}rgba(201,133,47,.18){% else %}rgba(127,110,80,.10){% endif %}; outline: {% if forloop.index0 == 3 %}2px solid #c9852f{% else %}none{% endif %}">
-<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#a0621c" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="{{ d }}"></path></svg>
+{%- for i in (1..6) %}
+<div style="aspect-ratio: 1; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: {% if i == 4 %}rgba(201,133,47,.18){% else %}rgba(127,110,80,.10){% endif %}; outline: {% if i == 4 %}2px solid #c9852f{% else %}none{% endif %}">
+<img src="https://app.anityalabs.com/shared/v2/vibes/sun{{ i }}.svg" width="36" height="36" alt="" loading="lazy">
 </div>
 {%- endfor %}
 </div>
