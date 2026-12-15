@@ -7,6 +7,10 @@
 // .anityalabs.com, so store visitor, buyer and app sign-up are one user.
 // Page views on normal store pages come from the theme; this pixel only sends
 // page views for checkout and thank-you pages, which the theme cannot reach.
+//
+// Source attribution: reads the anitya_src cookie (set by snippets/ga4.liquid on
+// landing) and passes campaign fields to gtag config + appends UTMs to
+// page_location so GA4 attributes the checkout to the original traffic source.
 
 const GA_ID = "G-0V3B5DP7PT";
 const GA_COOKIE = "_ga_" + GA_ID.slice(2);
@@ -19,20 +23,58 @@ window.dataLayer = window.dataLayer || [];
 function gtag() { window.dataLayer.push(arguments); }
 gtag("js", new Date());
 
+// Read the anitya_src cookie (set by the theme on landing).
+// Returns { source, medium, campaign, content, term } or null.
+async function getSource() {
+  try {
+    const raw = await browser.cookie.get("anitya_src");
+    if (!raw) return null;
+    const src = JSON.parse(decodeURIComponent(raw));
+    if (src && src.source) return src;
+  } catch (_) {}
+  return null;
+}
+
+// Append UTM params to a URL string (GA4 reads UTMs from page_location).
+function appendUtms(url, src) {
+  if (!src || !url) return url;
+  try {
+    const u = new URL(url);
+    if (src.source)   u.searchParams.set("utm_source", src.source);
+    if (src.medium)   u.searchParams.set("utm_medium", src.medium);
+    if (src.campaign) u.searchParams.set("utm_campaign", src.campaign);
+    if (src.content)  u.searchParams.set("utm_content", src.content);
+    if (src.term)     u.searchParams.set("utm_term", src.term);
+    return u.toString();
+  } catch (_) {
+    return url;
+  }
+}
+
 let ready = null;
+let sourceCached = null;
+
 function setup(ctx) {
   if (ready) return ready;
   ready = (async () => {
     const cfg = { send_page_view: false, client_storage: "none" };
     try {
-      const ga = await browser.cookie.get("_ga");           // GA1.1.123456789.1730000000
+      const ga = await browser.cookie.get("_ga");
       if (ga) cfg.client_id = ga.split(".").slice(-2).join(".");
-      const gs = await browser.cookie.get(GA_COOKIE);       // GS2.1.s1730000000$o3$... or GS1.1.1730000000.3...
-      const m = gs && gs.match(/^GS\d\.\d\.s?(\d+)[.$]o?(\d+)/);
-      if (m) { cfg.session_id = m[1]; cfg.session_number = m[2]; }
     } catch (e) {}
+
+    // Read landing source for campaign attribution (awaited before gtag config)
+    sourceCached = await getSource();
+    if (sourceCached) {
+      cfg.campaign_source  = sourceCached.source;
+      cfg.campaign_medium  = sourceCached.medium;
+      cfg.campaign_name    = sourceCached.campaign || undefined;
+      cfg.campaign_content = sourceCached.content  || undefined;
+      cfg.campaign_term    = sourceCached.term     || undefined;
+    }
+
     if (ctx && ctx.document) {
-      cfg.page_location = ctx.document.location.href;
+      cfg.page_location = appendUtms(ctx.document.location.href, sourceCached);
       cfg.page_referrer = ctx.document.referrer;
       cfg.page_title = ctx.document.title;
     }
@@ -45,7 +87,7 @@ async function send(name, params, event) {
   await setup(event && event.context);
   const p = Object.assign({}, params || {});
   if (event && event.context && event.context.document) {
-    p.page_location = event.context.document.location.href;
+    p.page_location = appendUtms(event.context.document.location.href, sourceCached);
   }
   gtag("event", name, p);
 }
