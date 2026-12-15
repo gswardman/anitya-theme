@@ -82,12 +82,31 @@ This test requires either:
 2. Proceed to checkout (via test mode or draft order).
 3. Watch GA4 DebugView for `begin_checkout` and `purchase` events.
 
-**Check:**
+**Check (Version A — UTMs in page_location + campaign event params):**
+The current pixel sends both UTMs appended to `page_location` AND
+`campaign_source`, `campaign_medium`, `campaign_name`, `campaign_content`,
+`campaign_term` as event parameters on checkout events.
+
 - [ ] `begin_checkout` event shows in DebugView.
-- [ ] Event parameters include `campaign_source` = `test`, `campaign_medium` = `paid`.
+- [ ] Event parameters include `campaign_source` = `test`, `campaign_medium` = `paid`, `campaign_content` = `B99-test`.
 - [ ] `page_location` on the event contains `utm_source=test&utm_medium=paid&utm_campaign=ga4-check-15dec&utm_content=B99-test`.
 - [ ] `purchase` event (if completed) shows `transaction_id` matching the Shopify order name/ID.
-- [ ] "Session manual ad content" dimension in GA4 Explore (after processing) = `B99-test`.
+- [ ] DebugView session source / medium = `test / paid`.
+- [ ] "Session manual ad content" dimension in GA4 Explore (after 24-48h processing) = `B99-test`.
+
+**Pass condition:** session source/medium and ad content are set correctly
+in DebugView. Note which mechanism set them (UTMs in page_location, campaign
+event params, or both).
+
+**If UTMs in page_location alone do not set the session source:** The
+campaign event params (`campaign_source`, etc.) are already included as a
+fallback on all checkout events. If neither works in isolation, escalate —
+the issue may require `gtag('set', 'campaign', {...})` before the config
+call, which would need a pixel change.
+
+Store-page events (`view_item`, `add_to_cart`, etc.) must NOT carry campaign
+params or modified page_location — verify by clicking a product in
+DebugView and confirming no `campaign_source` on the `view_item` event.
 
 ---
 

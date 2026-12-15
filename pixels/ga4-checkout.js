@@ -9,8 +9,10 @@
 // page views for checkout and thank-you pages, which the theme cannot reach.
 //
 // Source attribution: reads the anitya_src cookie (set by snippets/ga4.liquid on
-// landing) and passes campaign fields to gtag config + appends UTMs to
-// page_location so GA4 attributes the checkout to the original traffic source.
+// landing) and passes UTMs in page_location + campaign event params on checkout
+// events only (begin_checkout through purchase). Store-page events (view_item,
+// add_to_cart, etc.) use raw page_location with no campaign injection, to avoid
+// session splitting with the theme's gtag instance.
 
 const GA_ID = "G-0V3B5DP7PT";
 const GA_COOKIE = "_ga_" + GA_ID.slice(2);
@@ -51,6 +53,18 @@ function appendUtms(url, src) {
   }
 }
 
+// Build campaign event params for checkout events.
+function campaignParams(src) {
+  if (!src) return {};
+  const p = {};
+  if (src.source)   p.campaign_source  = src.source;
+  if (src.medium)   p.campaign_medium  = src.medium;
+  if (src.campaign) p.campaign_name    = src.campaign;
+  if (src.content)  p.campaign_content = src.content;
+  if (src.term)     p.campaign_term    = src.term;
+  return p;
+}
+
 let ready = null;
 let sourceCached = null;
 
@@ -63,18 +77,12 @@ function setup(ctx) {
       if (ga) cfg.client_id = ga.split(".").slice(-2).join(".");
     } catch (e) {}
 
-    // Read landing source for campaign attribution (awaited before gtag config)
+    // Read landing source (awaited before gtag config). Stored for checkout
+    // events; NOT applied to the config to avoid polluting store-page events.
     sourceCached = await getSource();
-    if (sourceCached) {
-      cfg.campaign_source  = sourceCached.source;
-      cfg.campaign_medium  = sourceCached.medium;
-      cfg.campaign_name    = sourceCached.campaign || undefined;
-      cfg.campaign_content = sourceCached.content  || undefined;
-      cfg.campaign_term    = sourceCached.term     || undefined;
-    }
 
     if (ctx && ctx.document) {
-      cfg.page_location = appendUtms(ctx.document.location.href, sourceCached);
+      cfg.page_location = ctx.document.location.href;
       cfg.page_referrer = ctx.document.referrer;
       cfg.page_title = ctx.document.title;
     }
@@ -83,9 +91,20 @@ function setup(ctx) {
   return ready;
 }
 
+// send() for store-page events: raw page_location, no campaign params.
 async function send(name, params, event) {
   await setup(event && event.context);
   const p = Object.assign({}, params || {});
+  if (event && event.context && event.context.document) {
+    p.page_location = event.context.document.location.href;
+  }
+  gtag("event", name, p);
+}
+
+// sendCheckout() for checkout events: UTMs in page_location + campaign event params.
+async function sendCheckout(name, params, event) {
+  await setup(event && event.context);
+  const p = Object.assign({}, params || {}, campaignParams(sourceCached));
   if (event && event.context && event.context.document) {
     p.page_location = appendUtms(event.context.document.location.href, sourceCached);
   }
@@ -118,7 +137,7 @@ function checkoutParams(c) {
   };
 }
 
-// ---- Store pages ----
+// ---- Store pages (no campaign injection) ----
 analytics.subscribe("collection_viewed", (e) => {
   const col = e.data.collection || {};
   send("view_item_list", {
@@ -151,26 +170,26 @@ analytics.subscribe("cart_viewed", (e) => {
   send("view_cart", { currency: (cart.cost && cart.cost.totalAmount.currencyCode) || "USD", value: num(cart.cost && cart.cost.totalAmount), items: (cart.lines || []).map(lineItem) }, e);
 });
 
-// ---- Checkout, every step ----
+// ---- Checkout (campaign params + UTMs in page_location) ----
 analytics.subscribe("page_viewed", (e) => {
   const path = e.context.document.location.pathname || "";
   if (path.includes("/checkouts/") || path.includes("/thank_you") || path.includes("/orders/")) {
-    send("page_view", { page_title: e.context.document.title }, e);
+    sendCheckout("page_view", { page_title: e.context.document.title }, e);
   }
 });
 
-analytics.subscribe("checkout_started", (e) => send("begin_checkout", checkoutParams(e.data.checkout), e));
-analytics.subscribe("checkout_contact_info_submitted", (e) => send("add_contact_info", checkoutParams(e.data.checkout), e));
-analytics.subscribe("checkout_address_info_submitted", (e) => send("add_address_info", checkoutParams(e.data.checkout), e));
+analytics.subscribe("checkout_started", (e) => sendCheckout("begin_checkout", checkoutParams(e.data.checkout), e));
+analytics.subscribe("checkout_contact_info_submitted", (e) => sendCheckout("add_contact_info", checkoutParams(e.data.checkout), e));
+analytics.subscribe("checkout_address_info_submitted", (e) => sendCheckout("add_address_info", checkoutParams(e.data.checkout), e));
 analytics.subscribe("checkout_shipping_info_submitted", (e) => {
   const c = e.data.checkout;
-  send("add_shipping_info", Object.assign(checkoutParams(c), { shipping_tier: (c.delivery && c.delivery.selectedDeliveryOptions && c.delivery.selectedDeliveryOptions[0] && c.delivery.selectedDeliveryOptions[0].title) || undefined }), e);
+  sendCheckout("add_shipping_info", Object.assign(checkoutParams(c), { shipping_tier: (c.delivery && c.delivery.selectedDeliveryOptions && c.delivery.selectedDeliveryOptions[0] && c.delivery.selectedDeliveryOptions[0].title) || undefined }), e);
 });
-analytics.subscribe("payment_info_submitted", (e) => send("add_payment_info", checkoutParams(e.data.checkout), e));
+analytics.subscribe("payment_info_submitted", (e) => sendCheckout("add_payment_info", checkoutParams(e.data.checkout), e));
 
 analytics.subscribe("checkout_completed", (e) => {
   const c = e.data.checkout;
-  send("purchase", Object.assign(checkoutParams(c), {
+  sendCheckout("purchase", Object.assign(checkoutParams(c), {
     transaction_id: (c.order && c.order.id) || c.token,
     value: num(c.totalPrice),
     tax: num(c.totalTax),
