@@ -97,7 +97,18 @@
         + ';domain=.anityalabs.com;path=/;max-age=2592000;SameSite=Lax;Secure';
     }
 
-    // Nothing to write → skip the consent dance entirely
+    // Consent listener fires for ALL visitors (direct or not) so GA4
+    // consent mode always updates when the banner is answered.
+    document.addEventListener('visitorConsentCollected', function(e) {
+      try {
+        var allowed = e.detail.analyticsAllowed;
+        gtag('consent','update',{analytics_storage: allowed ? 'granted' : 'denied'});
+        if (allowed) writeCookie();
+      } catch(_) {}
+    });
+
+    // Nothing to write → skip the loadFeatures dance (consent listener
+    // is already registered above for GA4 consent mode).
     if (!pendingSrc) return;
 
     try {
@@ -112,23 +123,13 @@
               writeCookie(); // US / consent-granted visitors: write immediately
             }
             // EEA/UK visitors who haven't answered yet: cookie stays pending
-            // until the banner fires visitorConsentCollected (see listener below)
+            // until visitorConsentCollected fires (listener registered above)
           } catch(_) {}
         }
       );
     } catch(_) {
       // Shopify.loadFeatures missing (should not happen on Shopify storefronts)
     }
-
-    // When the visitor answers the consent banner, write the cookie if allowed.
-    // Also updates GA4 consent mode (was already here before this change).
-    document.addEventListener('visitorConsentCollected', function(e) {
-      try {
-        var allowed = e.detail.analyticsAllowed;
-        gtag('consent','update',{analytics_storage: allowed ? 'granted' : 'denied'});
-        if (allowed) writeCookie();
-      } catch(_) {}
-    });
   })();
 
   // Email capture on the store: newsletter / pop-up / contact form
