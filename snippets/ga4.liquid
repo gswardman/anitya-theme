@@ -21,42 +21,48 @@
 
   // Persist landing source in anitya_src cookie for checkout attribution.
   // Last non-direct touch wins; direct visits never overwrite.
+  // Consent-aware: waits for Shopify's consent API before writing.
+  // US visitors (no banner) → analyticsProcessingAllowed() returns true → cookie written.
+  // EEA/UK visitors who deny → cookie never written.
+  // EEA/UK visitors who accept via banner → cookie written on visitorConsentCollected.
   (function(){
-    try {
+    function trunc(s) { return (s || '').slice(0, 100); }
+
+    // Hosts we never treat as an external referrer (our own + payment)
+    var ignore = ['anityalabs.com','www.anityalabs.com','app.anityalabs.com',
+      'checkout.shopify.com','shop.app','paypal.com','pay.google.com','apple.com'];
+    function isIgnored(h) {
+      for (var i = 0; i < ignore.length; i++) {
+        if (h === ignore[i] || h.indexOf('.myshopify.com') !== -1) return true;
+      }
+      return false;
+    }
+
+    // Build the source object from URL params + referrer (snapshot at page load).
+    // Returns null for direct visits (no UTMs, no external referrer).
+    function buildSource() {
       var p = new URLSearchParams(location.search);
       var hasUtm = p.get('utm_source') || p.get('gclid') || p.get('fbclid') || p.get('msclkid');
-      var src = null;
 
-      // Hosts we never treat as an external referrer (our own + payment)
-      var ignore = ['anityalabs.com','www.anityalabs.com','app.anityalabs.com',
-        'checkout.shopify.com','shop.app','paypal.com','pay.google.com','apple.com'];
-      function isIgnored(h) {
-        for (var i = 0; i < ignore.length; i++) {
-          if (h === ignore[i] || h.indexOf('.myshopify.com') !== -1) return true;
-        }
-        return false;
-      }
-
-      // 1. Explicit UTMs or click IDs (always wins, even from our own hosts)
       if (hasUtm) {
-        src = {
-          source:   p.get('utm_source')   || (p.get('gclid') ? 'google' : p.get('fbclid') ? 'facebook' : 'bing'),
-          medium:   p.get('utm_medium')    || (p.get('gclid') ? 'cpc' : p.get('fbclid') ? 'paid' : 'cpc'),
-          campaign: p.get('utm_campaign')  || '',
-          content:  p.get('utm_content')   || '',
-          term:     p.get('utm_term')      || ''
+        return {
+          source:   trunc(p.get('utm_source')   || (p.get('gclid') ? 'google' : p.get('fbclid') ? 'facebook' : 'bing')),
+          medium:   trunc(p.get('utm_medium')    || (p.get('gclid') ? 'cpc' : p.get('fbclid') ? 'social' : 'cpc')),
+          campaign: trunc(p.get('utm_campaign')  || ''),
+          content:  trunc(p.get('utm_content')   || ''),
+          term:     trunc(p.get('utm_term')      || '')
         };
       }
-      // 2. External referrer (skip ignored hosts)
-      else if (document.referrer) {
+
+      if (document.referrer) {
         var ref;
         try { ref = new URL(document.referrer); } catch(_) { ref = null; }
         if (ref && ref.hostname) {
           var h = ref.hostname.replace(/^www\./, '');
           if (ref.hostname === 'app.anityalabs.com') {
-            // Journal / blog (no UTMs, so it's an organic app link)
-            src = { source: 'journal', medium: 'blog', campaign: '', content: '', term: '' };
-          } else if (!isIgnored(ref.hostname)) {
+            return { source: 'journal', medium: 'blog', campaign: '', content: '', term: '' };
+          }
+          if (!isIgnored(ref.hostname)) {
             var map = {
               'google.com':'google','google.co.uk':'google','google.ch':'google',
               'bing.com':'bing','duckduckgo.com':'duckduckgo','yahoo.com':'yahoo',
@@ -71,24 +77,59 @@
             var medium = engine.indexOf(mapped) > -1 ? 'organic'
                        : ai.indexOf(mapped) > -1 ? 'ai-referral'
                        : 'referral';
-            src = { source: mapped, medium: medium, campaign: '', content: '', term: '' };
+            return { source: trunc(mapped), medium: medium, campaign: '', content: '', term: '' };
           }
         }
       }
+      return null;
+    }
 
-      // Write cookie only for non-direct (last non-direct touch wins)
-      if (src) {
-        src.ts = Date.now();
-        document.cookie = 'anitya_src=' + encodeURIComponent(JSON.stringify(src))
-          + ';domain=.anityalabs.com;path=/;max-age=2592000;SameSite=Lax;Secure';
-      }
-    } catch(_) {}
+    // Snapshot the source once at page load (UTMs and referrer are only
+    // available on this page view; they're gone after navigation).
+    var pendingSrc = buildSource();
+
+    function writeCookie() {
+      if (!pendingSrc) return;
+      var src = pendingSrc;
+      pendingSrc = null; // write once
+      src.ts = Date.now();
+      document.cookie = 'anitya_src=' + encodeURIComponent(JSON.stringify(src))
+        + ';domain=.anityalabs.com;path=/;max-age=2592000;SameSite=Lax;Secure';
+    }
+
+    // Nothing to write → skip the consent dance entirely
+    if (!pendingSrc) return;
+
+    try {
+      // Wait for Shopify's consent API to load, then check permission.
+      // loadFeatures calls back once the consent-tracking-api is ready.
+      window.Shopify.loadFeatures(
+        [{name: 'consent-tracking-api', version: '0.1'}],
+        function(err) {
+          if (err) { return; } // API failed to load; do not write without consent signal
+          try {
+            if (window.Shopify.customerPrivacy.analyticsProcessingAllowed()) {
+              writeCookie(); // US / consent-granted visitors: write immediately
+            }
+            // EEA/UK visitors who haven't answered yet: cookie stays pending
+            // until the banner fires visitorConsentCollected (see listener below)
+          } catch(_) {}
+        }
+      );
+    } catch(_) {
+      // Shopify.loadFeatures missing (should not happen on Shopify storefronts)
+    }
+
+    // When the visitor answers the consent banner, write the cookie if allowed.
+    // Also updates GA4 consent mode (was already here before this change).
+    document.addEventListener('visitorConsentCollected', function(e) {
+      try {
+        var allowed = e.detail.analyticsAllowed;
+        gtag('consent','update',{analytics_storage: allowed ? 'granted' : 'denied'});
+        if (allowed) writeCookie();
+      } catch(_) {}
+    });
   })();
-
-  // Shopify privacy banner -> consent mode
-  document.addEventListener('visitorConsentCollected', function(e){
-    try { gtag('consent','update',{analytics_storage: e.detail.analyticsAllowed ? 'granted' : 'denied'}); } catch(_) {}
-  });
 
   // Email capture on the store: newsletter / pop-up / contact form
   document.addEventListener('submit', function(e){
