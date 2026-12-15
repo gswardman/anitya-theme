@@ -111,9 +111,8 @@
     // registered above for GA4 consent mode).
     if (!pendingSrc) return;
 
-    // Check consent: try the API immediately (it may already be loaded,
-    // e.g. returning visitor or no-banner region). If not available yet,
-    // use loadFeatures to wait, then check again.
+    // Check consent and write if allowed. Returns:
+    //   true  = written, false = denied (wait for event), null = API not loaded
     function tryWriteIfAllowed() {
       try {
         var cp = window.Shopify && window.Shopify.customerPrivacy;
@@ -125,16 +124,18 @@
       return null; // API not loaded yet
     }
 
-    var immediate = tryWriteIfAllowed();
-    if (immediate === null) {
-      // API not ready — wait for loadFeatures
-      try {
-        window.Shopify.loadFeatures(
-          [{name: 'consent-tracking-api', version: '0.1'}],
-          function(err) { if (!err) tryWriteIfAllowed(); }
-        );
-      } catch(_) {}
-    }
+    // The snippet runs in <head> before Shopify.customerPrivacy exists.
+    // Poll every 200 ms (up to 5 s) for the API, then check consent.
+    // Also try on DOMContentLoaded and load as belt-and-suspenders.
+    var pollId = setInterval(function() {
+      var r = tryWriteIfAllowed();
+      if (r !== null) clearInterval(pollId);
+    }, 200);
+    setTimeout(function() { clearInterval(pollId); }, 5000);
+
+    function onReady() { if (tryWriteIfAllowed() !== null) clearInterval(pollId); }
+    document.addEventListener('DOMContentLoaded', onReady);
+    window.addEventListener('load', onReady);
   })();
 
   // Email capture on the store: newsletter / pop-up / contact form
