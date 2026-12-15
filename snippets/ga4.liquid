@@ -107,28 +107,33 @@
       } catch(_) {}
     });
 
-    // Nothing to write → skip the loadFeatures dance (consent listener
-    // is already registered above for GA4 consent mode).
+    // Nothing to write → skip consent dance (listener is already
+    // registered above for GA4 consent mode).
     if (!pendingSrc) return;
 
-    try {
-      // Wait for Shopify's consent API to load, then check permission.
-      // loadFeatures calls back once the consent-tracking-api is ready.
-      window.Shopify.loadFeatures(
-        [{name: 'consent-tracking-api', version: '0.1'}],
-        function(err) {
-          if (err) { return; } // API failed to load; do not write without consent signal
-          try {
-            if (window.Shopify.customerPrivacy.analyticsProcessingAllowed()) {
-              writeCookie(); // US / consent-granted visitors: write immediately
-            }
-            // EEA/UK visitors who haven't answered yet: cookie stays pending
-            // until visitorConsentCollected fires (listener registered above)
-          } catch(_) {}
+    // Check consent: try the API immediately (it may already be loaded,
+    // e.g. returning visitor or no-banner region). If not available yet,
+    // use loadFeatures to wait, then check again.
+    function tryWriteIfAllowed() {
+      try {
+        var cp = window.Shopify && window.Shopify.customerPrivacy;
+        if (cp && typeof cp.analyticsProcessingAllowed === 'function') {
+          if (cp.analyticsProcessingAllowed()) { writeCookie(); return true; }
+          return false; // API loaded but denied — wait for consent event
         }
-      );
-    } catch(_) {
-      // Shopify.loadFeatures missing (should not happen on Shopify storefronts)
+      } catch(_) {}
+      return null; // API not loaded yet
+    }
+
+    var immediate = tryWriteIfAllowed();
+    if (immediate === null) {
+      // API not ready — wait for loadFeatures
+      try {
+        window.Shopify.loadFeatures(
+          [{name: 'consent-tracking-api', version: '0.1'}],
+          function(err) { if (!err) tryWriteIfAllowed(); }
+        );
+      } catch(_) {}
     }
   })();
 
