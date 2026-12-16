@@ -7,12 +7,6 @@
 // .anityalabs.com, so store visitor, buyer and app sign-up are one user.
 // Page views on normal store pages come from the theme; this pixel only sends
 // page views for checkout and thank-you pages, which the theme cannot reach.
-//
-// Source attribution: reads the anitya_src cookie (set by snippets/ga4.liquid on
-// landing) and passes UTMs in page_location + campaign event params on checkout
-// events only (begin_checkout through purchase). Store-page events (view_item,
-// add_to_cart, etc.) use raw page_location with no campaign injection, to avoid
-// session splitting with the theme's gtag instance.
 
 const GA_ID = "G-0V3B5DP7PT";
 const GA_COOKIE = "_ga_" + GA_ID.slice(2);
@@ -25,62 +19,18 @@ window.dataLayer = window.dataLayer || [];
 function gtag() { window.dataLayer.push(arguments); }
 gtag("js", new Date());
 
-// Read the anitya_src cookie (set by the theme on landing).
-// Returns { source, medium, campaign, content, term } or null.
-async function getSource() {
-  try {
-    const raw = await browser.cookie.get("anitya_src");
-    if (!raw) return null;
-    const src = JSON.parse(decodeURIComponent(raw));
-    if (src && src.source) return src;
-  } catch (_) {}
-  return null;
-}
-
-// Append UTM params to a URL string (GA4 reads UTMs from page_location).
-function appendUtms(url, src) {
-  if (!src || !url) return url;
-  try {
-    const u = new URL(url);
-    if (src.source)   u.searchParams.set("utm_source", src.source);
-    if (src.medium)   u.searchParams.set("utm_medium", src.medium);
-    if (src.campaign) u.searchParams.set("utm_campaign", src.campaign);
-    if (src.content)  u.searchParams.set("utm_content", src.content);
-    if (src.term)     u.searchParams.set("utm_term", src.term);
-    return u.toString();
-  } catch (_) {
-    return url;
-  }
-}
-
-// Build campaign event params for checkout events.
-function campaignParams(src) {
-  if (!src) return {};
-  const p = {};
-  if (src.source)   p.campaign_source  = src.source;
-  if (src.medium)   p.campaign_medium  = src.medium;
-  if (src.campaign) p.campaign_name    = src.campaign;
-  if (src.content)  p.campaign_content = src.content;
-  if (src.term)     p.campaign_term    = src.term;
-  return p;
-}
-
 let ready = null;
-let sourceCached = null;
-
 function setup(ctx) {
   if (ready) return ready;
   ready = (async () => {
     const cfg = { send_page_view: false, client_storage: "none" };
     try {
-      const ga = await browser.cookie.get("_ga");
+      const ga = await browser.cookie.get("_ga");           // GA1.1.123456789.1730000000
       if (ga) cfg.client_id = ga.split(".").slice(-2).join(".");
+      const gs = await browser.cookie.get(GA_COOKIE);       // GS2.1.s1730000000$o3$... or GS1.1.1730000000.3...
+      const m = gs && gs.match(/^GS\d\.\d\.s?(\d+)[.$]o?(\d+)/);
+      if (m) { cfg.session_id = m[1]; cfg.session_number = m[2]; }
     } catch (e) {}
-
-    // Read landing source (awaited before gtag config). Stored for checkout
-    // events; NOT applied to the config to avoid polluting store-page events.
-    sourceCached = await getSource();
-
     if (ctx && ctx.document) {
       cfg.page_location = ctx.document.location.href;
       cfg.page_referrer = ctx.document.referrer;
@@ -91,22 +41,11 @@ function setup(ctx) {
   return ready;
 }
 
-// send() for store-page events: raw page_location, no campaign params.
 async function send(name, params, event) {
   await setup(event && event.context);
   const p = Object.assign({}, params || {});
   if (event && event.context && event.context.document) {
     p.page_location = event.context.document.location.href;
-  }
-  gtag("event", name, p);
-}
-
-// sendCheckout() for checkout events: UTMs in page_location + campaign event params.
-async function sendCheckout(name, params, event) {
-  await setup(event && event.context);
-  const p = Object.assign({}, params || {}, campaignParams(sourceCached));
-  if (event && event.context && event.context.document) {
-    p.page_location = appendUtms(event.context.document.location.href, sourceCached);
   }
   gtag("event", name, p);
 }
@@ -137,7 +76,7 @@ function checkoutParams(c) {
   };
 }
 
-// ---- Store pages (no campaign injection) ----
+// ---- Store pages ----
 analytics.subscribe("collection_viewed", (e) => {
   const col = e.data.collection || {};
   send("view_item_list", {
@@ -170,26 +109,26 @@ analytics.subscribe("cart_viewed", (e) => {
   send("view_cart", { currency: (cart.cost && cart.cost.totalAmount.currencyCode) || "USD", value: num(cart.cost && cart.cost.totalAmount), items: (cart.lines || []).map(lineItem) }, e);
 });
 
-// ---- Checkout (campaign params + UTMs in page_location) ----
+// ---- Checkout, every step ----
 analytics.subscribe("page_viewed", (e) => {
   const path = e.context.document.location.pathname || "";
   if (path.includes("/checkouts/") || path.includes("/thank_you") || path.includes("/orders/")) {
-    sendCheckout("page_view", { page_title: e.context.document.title }, e);
+    send("page_view", { page_title: e.context.document.title }, e);
   }
 });
 
-analytics.subscribe("checkout_started", (e) => sendCheckout("begin_checkout", checkoutParams(e.data.checkout), e));
-analytics.subscribe("checkout_contact_info_submitted", (e) => sendCheckout("add_contact_info", checkoutParams(e.data.checkout), e));
-analytics.subscribe("checkout_address_info_submitted", (e) => sendCheckout("add_address_info", checkoutParams(e.data.checkout), e));
+analytics.subscribe("checkout_started", (e) => send("begin_checkout", checkoutParams(e.data.checkout), e));
+analytics.subscribe("checkout_contact_info_submitted", (e) => send("add_contact_info", checkoutParams(e.data.checkout), e));
+analytics.subscribe("checkout_address_info_submitted", (e) => send("add_address_info", checkoutParams(e.data.checkout), e));
 analytics.subscribe("checkout_shipping_info_submitted", (e) => {
   const c = e.data.checkout;
-  sendCheckout("add_shipping_info", Object.assign(checkoutParams(c), { shipping_tier: (c.delivery && c.delivery.selectedDeliveryOptions && c.delivery.selectedDeliveryOptions[0] && c.delivery.selectedDeliveryOptions[0].title) || undefined }), e);
+  send("add_shipping_info", Object.assign(checkoutParams(c), { shipping_tier: (c.delivery && c.delivery.selectedDeliveryOptions && c.delivery.selectedDeliveryOptions[0] && c.delivery.selectedDeliveryOptions[0].title) || undefined }), e);
 });
-analytics.subscribe("payment_info_submitted", (e) => sendCheckout("add_payment_info", checkoutParams(e.data.checkout), e));
+analytics.subscribe("payment_info_submitted", (e) => send("add_payment_info", checkoutParams(e.data.checkout), e));
 
 analytics.subscribe("checkout_completed", (e) => {
   const c = e.data.checkout;
-  sendCheckout("purchase", Object.assign(checkoutParams(c), {
+  send("purchase", Object.assign(checkoutParams(c), {
     transaction_id: (c.order && c.order.id) || c.token,
     value: num(c.totalPrice),
     tax: num(c.totalTax),
