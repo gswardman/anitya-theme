@@ -175,7 +175,7 @@
 [
   {%- for entry in tp_entries -%}
     {
-      "handle": {{ entry.handle | json }},
+      "handle": {{ entry.system.handle | json }},
       "name": {{ entry.name.value | json }},
       "ritual_line": {{ entry.ritual_line.value | json }},
       "count": {{ entry.count.value | default: 0 | json }},
