@@ -37,8 +37,8 @@
   .tks .vibe-head h3{font-family:var(--body);font-weight:500;font-size:14px;color:var(--ink)}
   .tks .vibe-head .hint{font-size:12px;color:var(--muted)}
   .tks .vibe-btns{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-  .tks .vibe-btn{display:flex;align-items:center;justify-content:center;min-height:52px;padding:6px;border:2px solid transparent;border-radius:12px;background:none;cursor:pointer;transition:border-color .15s,background .15s}
-  .tks .vibe-btn[aria-pressed="true"]{border-color:var(--amber);background:#faf5ee}
+  .tks .vibe-btn{display:flex;align-items:center;justify-content:center;min-height:52px;padding:6px;border:1.5px solid var(--line);border-radius:12px;background:none;cursor:pointer;transition:border-color .15s,background .15s}
+  .tks .vibe-btn[aria-pressed="true"]{border-color:var(--amber);border-width:2px;background:#faf5ee}
   .tks .vibe-btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
   .tks .vibe-btn img{width:36px;height:36px}
   .tks .vibe-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
@@ -46,8 +46,8 @@
   .tks .grat-title{font-family:var(--display);font-weight:300;font-size:20px;line-height:1.3;margin-bottom:14px}
   .tks .grat-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
   .tks .grat-num{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--ember);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:13px;color:var(--ember);flex-shrink:0;margin-top:10px}
-  .tks .grat-input{flex:1;padding:10px 14px;border:1px solid var(--line);border-radius:10px;font:15px/1.4 var(--body);color:var(--ink);background:var(--bg);resize:none;outline:none;transition:border-color .15s}
-  .tks .grat-input:focus{border-color:var(--amber)}
+  .tks .grat-input{flex:1;padding:10px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;font:15px/1.4 var(--body);color:var(--ink);background:var(--bg);resize:none;outline:none;transition:border-color .15s}
+  .tks .grat-input:focus{border-bottom-color:var(--amber)}
   .tks .grat-input::placeholder{color:var(--dim)}
   .tks .cta-section{margin-top:28px;display:flex;flex-direction:column;gap:10px}
   .tks .cta-label{font-size:14px;color:var(--ink2)}
@@ -93,6 +93,7 @@
     .tks .grat-title{font-size:24px}
     .tks .btn-save{min-height:52px;font-size:16px}
   }
+  .tks [hidden]{display:none!important}
 </style>
 
 <div class="tks" id="tks-{{ section.id }}">
