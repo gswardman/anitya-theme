@@ -280,7 +280,7 @@
     saveBtn.disabled = true;
     saveBtn.textContent = 'Saving...';
     var refCode = (product && product.ref_code) ? product.ref_code : (pHandle ? 'card-' + pHandle : 'card');
-    fetch('https://8d1d1e0b-anitya-app.geordie-08d.workers.dev/api/card-signup', {
+    fetch('https://app.anityalabs.com/api/card-signup', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
