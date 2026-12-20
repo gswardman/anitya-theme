@@ -1,0 +1,9 @@
+{
+  "sections": {
+    "thanks": {
+      "type": "anitya-thanks",
+      "settings": {}
+    }
+  },
+  "order": ["thanks"]
+}
