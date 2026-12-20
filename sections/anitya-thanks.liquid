@@ -1,0 +1,343 @@
+{% comment %}
+  Card thank-you page — /pages/thanks?p=<product>
+  Handwrytten card QR lands here. Saves a vibe + 3 gratitude lines
+  into the person's real app account via POST /api/card-signup.
+  Product block driven by thanks_product metaobject via ?p= param.
+  Dec 2026.
+{% endcomment %}
+
+{%- comment -%}
+  Build a JSON map of all thanks_product metaobject entries.
+  JS reads ?p= and picks the matching one (Liquid can't read query params).
+{%- endcomment -%}
+{%- assign tp_entries = shop.metaobjects.thanks_product.values -%}
+
+<meta name="robots" content="noindex, nofollow">
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&family=Inter:wght@400;500&display=swap">
+
+<style>
+  .tks{--bg:#ffffff;--ink:#1E1B16;--ink2:#4A443A;--muted:#6B655A;--dim:#8E877B;--line:#E5E5E2;--ember:#8f5218;--amber:#A0621C;
+    --display:Fraunces,Georgia,"Times New Roman",serif;--body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);-webkit-font-smoothing:antialiased;min-height:100vh}
+  .tks *{box-sizing:border-box}
+  .tks .wrap{max-width:420px;margin:0 auto;padding:0 20px}
+  .tks h1,.tks h2,.tks h3{font-family:var(--display);font-weight:300;letter-spacing:-.012em;margin:0;color:var(--ink)}
+  .tks p{margin:0}
+  .tks a{color:inherit}
+  .tks-header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;max-width:420px;margin:0 auto}
+  .tks-header .brand{font-family:var(--display);font-weight:300;font-size:16px;color:var(--ink);text-decoration:none}
+  .tks-header .product-name{font-size:13px;color:var(--muted)}
+  .tks .hero{padding:32px 0 0;display:flex;flex-direction:column;gap:8px}
+  .tks .hero h1{font-size:36px;line-height:1.1}
+  .tks .hero h1 em{font-style:italic}
+  .tks .hero .subline{font-size:15px;line-height:1.5;color:var(--ink2)}
+  .tks .vibe-section{margin-top:32px}
+  .tks .vibe-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+  .tks .vibe-head h3{font-family:var(--body);font-weight:500;font-size:14px;color:var(--ink)}
+  .tks .vibe-head .hint{font-size:12px;color:var(--muted)}
+  .tks .vibe-btns{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+  .tks .vibe-btn{display:flex;align-items:center;justify-content:center;min-height:52px;padding:6px;border:2px solid transparent;border-radius:12px;background:none;cursor:pointer;transition:border-color .15s,background .15s}
+  .tks .vibe-btn[aria-pressed="true"]{border-color:var(--amber);background:#faf5ee}
+  .tks .vibe-btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+  .tks .vibe-btn img{width:36px;height:36px}
+  .tks .vibe-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
+  .tks .grat-section{margin-top:28px}
+  .tks .grat-title{font-family:var(--display);font-weight:300;font-size:20px;line-height:1.3;margin-bottom:14px}
+  .tks .grat-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
+  .tks .grat-num{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--ember);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:13px;color:var(--ember);flex-shrink:0;margin-top:10px}
+  .tks .grat-input{flex:1;padding:10px 14px;border:1px solid var(--line);border-radius:10px;font:15px/1.4 var(--body);color:var(--ink);background:var(--bg);resize:none;outline:none;transition:border-color .15s}
+  .tks .grat-input:focus{border-color:var(--amber)}
+  .tks .grat-input::placeholder{color:var(--dim)}
+  .tks .cta-section{margin-top:28px;display:flex;flex-direction:column;gap:10px}
+  .tks .cta-label{font-size:14px;color:var(--ink2)}
+  .tks .cta-label b{color:var(--ink);font-weight:500}
+  .tks .email-field{padding:12px 14px;border:1px solid var(--line);border-radius:10px;font:15px/1.4 var(--body);color:var(--ink);background:var(--bg);width:100%;outline:none;transition:border-color .15s}
+  .tks .email-field:focus{border-color:var(--amber)}
+  .tks .email-field::placeholder{color:var(--dim)}
+  .tks .btn-save{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:24px;background:var(--ink);color:var(--bg);border:0;font:500 15px var(--body);cursor:pointer;width:100%;transition:opacity .15s}
+  .tks .btn-save:hover{opacity:.88}
+  .tks .btn-save:disabled{opacity:.5;cursor:not-allowed}
+  .tks .btn-save:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+  .tks .cta-fine{font-size:13px;color:var(--muted);text-align:center}
+  .tks .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
+  .tks .success-msg{text-align:center;padding:24px 0;display:flex;flex-direction:column;gap:12px;align-items:center}
+  .tks .success-msg h2{font-size:24px}
+  .tks .success-msg p{font-size:15px;color:var(--ink2)}
+  .tks .success-msg .btn-app{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 24px;border-radius:22px;background:var(--ink);color:var(--bg);border:0;font:500 14px var(--body);cursor:pointer;text-decoration:none}
+  .tks .success-msg .btn-app:hover{opacity:.88}
+  .tks .error-msg{color:#b91c1c;font-size:14px;text-align:center;margin-top:8px}
+  .tks .product-block{margin-top:48px;padding-top:32px;border-top:1px solid var(--line)}
+  .tks .product-block .eyebrow{font:500 11px/1.4 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .tks .product-block h2{font-size:22px;line-height:1.2;margin-bottom:12px}
+  .tks .count-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin:16px 0}
+  .tks .count-dot{width:100%;aspect-ratio:1;border-radius:4px;background:var(--line)}
+  .tks .product-block .note{font-size:14px;color:var(--ink2);line-height:1.5}
+  .tks .video-section{margin-top:36px}
+  .tks .video-wrap{position:relative;padding-bottom:56.25%;height:0;border-radius:12px;overflow:hidden;background:#f5f5f4}
+  .tks .video-wrap iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
+  .tks .video-after{margin-top:14px;font-size:15px;line-height:1.5;color:var(--ink2)}
+  .tks .video-sign{font-family:var(--display);font-style:italic;font-size:16px;color:var(--ink);margin-top:8px}
+  .tks .bip-banner{margin-top:40px;padding:20px;border:1px solid var(--line);border-radius:14px;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}
+  .tks .bip-banner .eyebrow{font:500 10px/1.4 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .tks .bip-banner p{font-size:14px;color:var(--ink2)}
+  .tks .bip-banner a{color:var(--amber);text-decoration:underline;text-underline-offset:3px}
+  .tks .bip-banner a:hover{color:var(--ink)}
+  .tks .bottom-space{height:48px}
+  @media(min-width:600px){
+    .tks .wrap{max-width:460px;padding:0 24px}
+    .tks-header{max-width:460px}
+    .tks .hero h1{font-size:44px}
+    .tks .vibe-btn img{width:44px;height:44px}
+    .tks .vibe-btn{min-height:60px}
+    .tks .grat-title{font-size:24px}
+    .tks .btn-save{min-height:52px;font-size:16px}
+  }
+</style>
+
+<div class="tks" id="tks-{{ section.id }}">
+  <header class="tks-header">
+    <a href="/" class="brand">Anitya Labs</a>
+    <span class="product-name" id="tks-product-name"></span>
+  </header>
+  <div class="wrap">
+    <section class="hero">
+      <h1>You're part of the <em>experiment.</em></h1>
+      <p class="subline">Tap how the day feels, then write down three things you're grateful for. About 2.5 minutes.</p>
+    </section>
+    <section class="vibe-section">
+      <div class="vibe-head">
+        <h3>How's your vibe?</h3>
+        <span class="hint">how the day feels</span>
+      </div>
+      <div class="vibe-btns" id="tks-vibes" role="group" aria-label="Tap a vibe level">
+        {%- for i in (1..6) -%}
+          <button class="vibe-btn" aria-pressed="false" type="button" data-v="{{ i }}" aria-label="Level {{ i }} of 6">
+            <img src="https://app.anityalabs.com/shared/v2/vibes/sun{{ i }}.svg" width="36" height="36" alt="" loading="lazy">
+          </button>
+        {%- endfor -%}
+      </div>
+      <div class="vibe-labels"><span>stormy</span><span>full sun</span></div>
+    </section>
+    <section class="grat-section">
+      <h2 class="grat-title">Three things you're grateful for today.</h2>
+      <div class="grat-row">
+        <span class="grat-num">1</span>
+        <input type="text" class="grat-input" id="tks-g1" placeholder="I'm grateful for... small is fine" maxlength="500" autocomplete="off">
+      </div>
+      <div class="grat-row">
+        <span class="grat-num">2</span>
+        <input type="text" class="grat-input" id="tks-g2" placeholder="and..." maxlength="500" autocomplete="off">
+      </div>
+      <div class="grat-row">
+        <span class="grat-num">3</span>
+        <input type="text" class="grat-input" id="tks-g3" placeholder="and..." maxlength="500" autocomplete="off">
+      </div>
+    </section>
+    <section class="cta-section" id="tks-cta">
+      <p class="cta-label"><b>Keep it in the free app.</b> Your email, the one you ordered with.</p>
+      <input type="email" class="email-field" id="tks-email" placeholder="you@example.com" autocomplete="email" required>
+      <label class="hp" for="tks-website">Leave this empty</label>
+      <input type="text" class="hp" id="tks-website" name="website" tabindex="-1" autocomplete="off">
+      <button class="btn-save" id="tks-save" type="button">Save my first morning</button>
+      <p class="cta-fine">Free. No subscription.</p>
+      <div id="tks-error" class="error-msg" aria-live="polite" hidden></div>
+    </section>
+    <section class="success-msg" id="tks-success" hidden>
+      <h2>Saved.</h2>
+      <p>Your morning is in the app. Check your email to set a password and open it.</p>
+      <a href="https://app.anityalabs.com/" class="btn-app" data-cta="open-app">Open the app</a>
+    </section>
+    <section class="product-block" id="tks-product" hidden>
+      <p class="eyebrow" id="tks-product-eyebrow"></p>
+      <h2 id="tks-product-headline"></h2>
+      <div class="count-grid" id="tks-count-grid"></div>
+      <p class="note">The app tracks them so you can see how they go.</p>
+    </section>
+    <section class="video-section">
+      <div class="video-wrap" id="tks-video">
+        <img src="https://i.ytimg.com/vi/4MZq9xogKqE/hqdefault.jpg" alt="Play video" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;cursor:pointer" id="tks-video-thumb" loading="lazy">
+      </div>
+      <p class="video-after">I do it every morning too, with my capsule. My journal is in the app.</p>
+      <p class="video-sign">With gratitude, Geordie</p>
+    </section>
+    <section class="bip-banner">
+      <span class="eyebrow">Building in public</span>
+      <p>I'm building Anitya in public. <a href="https://app.anityalabs.com/journal">Read the daily journal.</a></p>
+    </section>
+    <div class="bottom-space"></div>
+  </div>
+</div>
+
+{%- comment -%} ── Metaobject data for JS ── {%- endcomment -%}
+<script type="application/json" id="tks-products-data">
+[
+  {%- for entry in tp_entries -%}
+    {
+      "handle": {{ entry.handle | json }},
+      "name": {{ entry.name.value | json }},
+      "ritual_line": {{ entry.ritual_line.value | json }},
+      "count": {{ entry.count.value | default: 0 | json }},
+      "accent": {{ entry.accent.value | default: "#8f5218" | json }},
+      "ref_code": {{ entry.ref_code.value | json }}
+    }{%- unless forloop.last -%},{%- endunless -%}
+  {%- endfor -%}
+]
+</script>
+
+<script>
+(function(){
+  'use strict';
+  var products = [];
+  try { products = JSON.parse(document.getElementById('tks-products-data').textContent); } catch(e) {}
+  var params = new URLSearchParams(location.search);
+  var pHandle = params.get('p') || '';
+  var product = null;
+  for (var i = 0; i < products.length; i++) {
+    if (products[i].handle === pHandle) { product = products[i]; break; }
+  }
+  if (product) {
+    var nameEl = document.getElementById('tks-product-name');
+    if (nameEl) nameEl.textContent = product.name;
+    var c = product.count || 0;
+    if (c > 0) {
+      document.getElementById('tks-product-eyebrow').textContent = 'YOUR ' + c + ' MORNINGS';
+      document.getElementById('tks-product-headline').textContent = 'One jar is ' + c + ' capsules, so ' + c + ' mornings.';
+      var grid = document.getElementById('tks-count-grid');
+      for (var d = 0; d < c; d++) {
+        var dot = document.createElement('div');
+        dot.className = 'count-dot';
+        grid.appendChild(dot);
+      }
+      document.getElementById('tks-product').hidden = false;
+    }
+  }
+  var vibe = null;
+  var saved = false;
+  var LS_KEY = 'tks_draft';
+  function saveDraft() {
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify({
+        vibe: vibe,
+        g1: document.getElementById('tks-g1').value,
+        g2: document.getElementById('tks-g2').value,
+        g3: document.getElementById('tks-g3').value,
+        email: document.getElementById('tks-email').value
+      }));
+    } catch(e) {}
+  }
+  function loadDraft() {
+    try {
+      var d = JSON.parse(localStorage.getItem(LS_KEY));
+      if (!d) return;
+      if (d.vibe) { vibe = d.vibe; selectVibe(d.vibe); }
+      if (d.g1) document.getElementById('tks-g1').value = d.g1;
+      if (d.g2) document.getElementById('tks-g2').value = d.g2;
+      if (d.g3) document.getElementById('tks-g3').value = d.g3;
+      if (d.email) document.getElementById('tks-email').value = d.email;
+    } catch(e) {}
+  }
+  var btns = document.querySelectorAll('#tks-vibes .vibe-btn');
+  function selectVibe(n) {
+    btns.forEach(function(b) { b.setAttribute('aria-pressed', b.getAttribute('data-v') == n ? 'true' : 'false'); });
+  }
+  btns.forEach(function(b) {
+    b.addEventListener('click', function() {
+      vibe = parseInt(this.getAttribute('data-v'));
+      selectVibe(vibe);
+      saveDraft();
+      if (typeof gtag === 'function') {
+        gtag('event', 'vibe_tap', { product: pHandle, mood: vibe });
+      }
+    });
+  });
+  ['tks-g1','tks-g2','tks-g3','tks-email'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('input', saveDraft);
+  });
+  var thumb = document.getElementById('tks-video-thumb');
+  if (thumb) {
+    thumb.addEventListener('click', function() {
+      var wrap = document.getElementById('tks-video');
+      wrap.innerHTML = '<iframe src="https://www.youtube.com/embed/4MZq9xogKqE?autoplay=1&rel=0" allow="autoplay;encrypted-media" allowfullscreen loading="lazy"></iframe>';
+    });
+  }
+  var saveBtn = document.getElementById('tks-save');
+  var errorEl = document.getElementById('tks-error');
+  saveBtn.addEventListener('click', function() {
+    var email = document.getElementById('tks-email').value.trim();
+    var hp = document.getElementById('tks-website').value;
+    var g1 = document.getElementById('tks-g1').value.trim();
+    var g2 = document.getElementById('tks-g2').value.trim();
+    var g3 = document.getElementById('tks-g3').value.trim();
+    errorEl.hidden = true;
+    if (!email || email.indexOf('@') === -1) {
+      errorEl.textContent = 'Enter your email to save.';
+      errorEl.hidden = false;
+      return;
+    }
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Saving...';
+    var refCode = (product && product.ref_code) ? product.ref_code : (pHandle ? 'card-' + pHandle : 'card');
+    fetch('https://app.anityalabs.com/api/card-signup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: email,
+        vibe: vibe,
+        gratitude: [g1, g2, g3],
+        ref: refCode,
+        website: hp
+      })
+    })
+    .then(function(r) { return r.json().then(function(j) { return { status: r.status, data: j }; }); })
+    .then(function(res) {
+      if (res.data.duplicate) {
+        document.getElementById('tks-success').hidden = false;
+        document.getElementById('tks-success').querySelector('h2').textContent = 'Already saved today.';
+        document.getElementById('tks-success').querySelector('p').textContent = 'You already have an entry for today. Open the app to see it.';
+        document.getElementById('tks-cta').hidden = true;
+        try { localStorage.removeItem(LS_KEY); } catch(e) {}
+        saved = true;
+      } else if (res.data.ok) {
+        document.getElementById('tks-success').hidden = false;
+        document.getElementById('tks-cta').hidden = true;
+        try { localStorage.removeItem(LS_KEY); } catch(e) {}
+        saved = true;
+        if (typeof gtag === 'function') {
+          gtag('event', 'save_first_morning', {
+            product: pHandle,
+            new_or_existing: res.data.new_account ? 'new' : 'existing'
+          });
+        }
+      } else {
+        errorEl.textContent = res.data.error || 'Something went wrong. Try again.';
+        errorEl.hidden = false;
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Save my first morning';
+      }
+    })
+    .catch(function() {
+      errorEl.textContent = 'Could not reach the server. Check your connection.';
+      errorEl.hidden = false;
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Save my first morning';
+    });
+  });
+  loadDraft();
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Card Thank You",
+  "tag": "section",
+  "class": "tks-section",
+  "settings": [],
+  "presets": [
+    {
+      "name": "Card Thank You"
+    }
+  ]
+}
+{% endschema %}

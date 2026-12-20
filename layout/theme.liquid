@@ -339,11 +339,11 @@
       {{ 'accessibility.skip_to_text' | t }}
     </a>
 
-    {%- if settings.cart_type == 'drawer' and template.suffix != 'calm-stack' -%}
+    {%- if settings.cart_type == 'drawer' and template.suffix != 'calm-stack' and template.suffix != 'thanks' -%}
       {%- render 'cart-drawer' -%}
     {%- endif -%}
 
-    {%- unless template.suffix == 'calm-stack' -%}
+    {%- unless template.suffix == 'calm-stack' or template.suffix == 'thanks' -%}
       {% sections 'header-group' %}
     {%- endunless -%}
 
@@ -357,7 +357,7 @@
       {{ content_for_layout }}
     </main>
 
-    {%- unless template.suffix == 'calm-stack' -%}
+    {%- unless template.suffix == 'calm-stack' or template.suffix == 'thanks' -%}
       {% sections 'footer-group' %}
     {%- endunless -%}
 
