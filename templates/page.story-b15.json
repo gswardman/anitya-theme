@@ -1,0 +1,9 @@
+{
+  "sections": {
+    "story-b15": {
+      "type": "anitya-story-b15",
+      "settings": {}
+    }
+  },
+  "order": ["story-b15"]
+}
