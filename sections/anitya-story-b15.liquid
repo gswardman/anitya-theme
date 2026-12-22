@@ -80,7 +80,7 @@
 </div>
 
 <div style="max-width: 520px; margin: 32px auto 0">
-<form action="/cart/add" method="post">
+<form action="/cart/add" method="post" data-b15-buy>
 <input type="hidden" name="id" value="68335831449991">
 <input type="hidden" name="quantity" value="1">
 <input type="hidden" name="return_to" value="/checkout">
@@ -144,13 +144,13 @@
 <p style="margin: 0 0 8px"><span class="tick">✓</span>Free US shipping, ships within one business day</p>
 <p style="margin: 0"><span class="tick">✓</span>No subscription, nothing to cancel</p>
 </div>
-<form action="/cart/add" method="post">
+<form action="/cart/add" method="post" data-b15-buy>
 <input type="hidden" name="id" value="68335831449991">
 <input type="hidden" name="quantity" value="1">
 <input type="hidden" name="return_to" value="/checkout">
 <button class="cta" type="submit">Get 3 jars · $78</button>
 </form>
-<form action="/cart/add" method="post" style="margin: 12px 0 0"><input type="hidden" name="id" value="68335831417223"><input type="hidden" name="quantity" value="1"><input type="hidden" name="return_to" value="/checkout"><button type="submit" class="b15-onejar" style="background: none; border: 0; padding: 0; margin: 0; font: inherit; font-size: 15px; color: #8f5218; text-decoration: underline; cursor: pointer">Or start with one jar: $39 for 60 mornings</button></form>
+<form action="/cart/add" method="post" data-b15-buy style="margin: 12px 0 0"><input type="hidden" name="id" value="68335831417223"><input type="hidden" name="quantity" value="1"><input type="hidden" name="return_to" value="/checkout"><button type="submit" class="b15-onejar" style="background: none; border: 0; padding: 0; margin: 0; font: inherit; font-size: 15px; color: #8f5218; text-decoration: underline; cursor: pointer">Or start with one jar: $39 for 60 mornings</button></form>
 
 </div>
 <div style="flex: 1 1 300px; min-width: 0; background: linear-gradient(180deg, #f6eddc 0%, #f1dcb6 55%, #e8b06c 100%); display: flex; align-items: center; justify-content: center; padding: 30px; box-sizing: border-box; min-height: 360px; position: relative">
@@ -177,7 +177,7 @@
 </div>
 
 <div style="max-width: 520px; margin: 40px auto 36px">
-<form action="/cart/add" method="post">
+<form action="/cart/add" method="post" data-b15-buy>
 <input type="hidden" name="id" value="68335831449991">
 <input type="hidden" name="quantity" value="1">
 <input type="hidden" name="return_to" value="/checkout">
@@ -189,6 +189,7 @@
 <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #5f594c">Sources: Javadi B, Sahebkar A, Emami SA, Iranian Journal of Basic Medical Sciences, 2013. Akhondzadeh S et al., 2004. Marx W et al., Nutrition Reviews, 2019. National Geographic.</p>
 
 </article>
+{% render 'story-order-sheet' %}
 </div>
 
 {% schema %}

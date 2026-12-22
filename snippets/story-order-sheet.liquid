@@ -1,0 +1,125 @@
+{%- comment -%}
+  Order summary sheet for the B15 story page (22 Dec 2026).
+  Same step as the product page (calm-stack-v2): a buy button adds to cart in the background,
+  this sheet shows the order, then "Go to checkout" opens checkout.
+  The buy forms stay as plain forms, so without JavaScript they still go straight to checkout.
+{%- endcomment -%}
+<link rel="preconnect" href="https://cdn.shopify.com" crossorigin>
+<link rel="preconnect" href="https://shop.app" crossorigin>
+<style>
+.b15-sheet{position:fixed;inset:0;z-index:1000;display:flex;align-items:flex-end;justify-content:center;font-family:Inter,system-ui,sans-serif}
+.b15-sheet[hidden]{display:none}
+.b15-sheet-bg{position:absolute;inset:0;background:rgba(21,20,15,.45);opacity:0;transition:opacity .2s}
+.b15-sheet-panel{position:relative;width:100%;max-width:520px;background:#fbf8f2;color:#15140f;border-radius:18px 18px 0 0;padding:22px 22px calc(18px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .25s ease-out;max-height:92vh;overflow:auto;box-sizing:border-box}
+.b15-sheet.open .b15-sheet-bg{opacity:1}
+.b15-sheet.open .b15-sheet-panel{transform:translateY(0)}
+.b15-sheet-title{font-family:Fraunces,Georgia,serif;font-size:26px;margin:0 0 8px}
+.b15-sheet-row{display:flex;justify-content:space-between;gap:12px;font-size:16px;padding:6px 0}
+.b15-sheet-total{display:flex;justify-content:space-between;font-weight:700;font-size:18px;border-top:1px solid #e4ded3;margin-top:6px;padding-top:10px}
+.b15-sheet-list{list-style:none;margin:14px 0;padding:0;font-size:15px;line-height:1.45;color:#4a443a}
+.b15-sheet-list li{padding:4px 0 4px 26px;position:relative}
+.b15-sheet-list li:before{content:"\2713";position:absolute;left:4px;color:#a5601c;font-weight:700}
+.b15-sheet-go{display:block;width:100%;text-align:center;background:#15140f;color:#efe9dc;font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:18px;padding:18px 20px;border-radius:999px;min-height:44px;border:none;cursor:pointer}
+.b15-sheet-go:disabled{opacity:.75;cursor:default}
+.b15-sheet-pay{text-align:center;font-size:13px;color:#5f594c;margin-top:8px}
+.b15-sheet-x{position:absolute;top:12px;right:14px;background:none;border:0;font-size:26px;line-height:1;color:#5f594c;cursor:pointer;padding:6px}
+.b15-sheet-keep{display:block;width:100%;background:none;border:0;color:#5f594c;font-size:15px;text-decoration:underline;margin-top:10px;padding:8px;cursor:pointer;font-family:inherit}
+@media (min-width:861px){.b15-sheet{align-items:center}.b15-sheet-panel{border-radius:18px}}
+</style>
+
+<div class="b15-sheet" id="b15-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="b15-sheet-title">
+<div class="b15-sheet-bg" data-b15-close></div>
+<div class="b15-sheet-panel">
+<button type="button" class="b15-sheet-x" data-b15-close aria-label="Close">&times;</button>
+<div class="b15-sheet-title" id="b15-sheet-title">Your order</div>
+<div data-b15-lines></div>
+<div class="b15-sheet-row"><span>Shipping</span><span>Free (US)</span></div>
+<div class="b15-sheet-total"><span>Total today</span><span data-b15-total></span></div>
+<ul class="b15-sheet-list">
+<li><b>One payment.</b> No subscription, nothing renews.</li>
+<li><b>Ships within one business day</b> from Utah, with DHL tracking.</li>
+<li><b>60-morning guarantee.</b> Not for you? Full refund within 60 days of delivery. Keep the jar.</li>
+</ul>
+<button type="button" class="b15-sheet-go" id="b15-sheet-go">Go to checkout · <span data-b15-total></span></button>
+<div class="b15-sheet-pay">Pay with Shop Pay, Apple Pay, Google Pay, PayPal or card.</div>
+<button type="button" class="b15-sheet-keep" data-b15-close>Keep reading</button>
+</div>
+</div>
+
+<script>
+(function() {
+  var sheet = document.getElementById('b15-sheet');
+  var go = document.getElementById('b15-sheet-go');
+  if (!sheet || !go || !window.fetch) return;
+  var forms = document.querySelectorAll('form[data-b15-buy]');
+  var lastForm = null;
+
+  function money(cents) { return '$' + (cents / 100).toFixed(cents % 100 === 0 ? 0 : 2); }
+
+  function openSheet(cart) {
+    var lines = sheet.querySelector('[data-b15-lines]');
+    lines.innerHTML = '';
+    (cart.items || []).forEach(function(it) {
+      var name = it.product_title + ((it.variant_title && it.variant_title !== 'Default Title') ? ', ' + it.variant_title : '');
+      var row = document.createElement('div');
+      row.className = 'b15-sheet-row';
+      var a = document.createElement('span');
+      a.textContent = name + (it.quantity > 1 ? ' \u00d7 ' + it.quantity : '');
+      var b = document.createElement('span');
+      b.textContent = money(it.final_line_price);
+      row.appendChild(a); row.appendChild(b);
+      lines.appendChild(row);
+    });
+    sheet.querySelectorAll('[data-b15-total]').forEach(function(el) { el.textContent = money(cart.total_price); });
+    sheet.hidden = false;
+    document.documentElement.style.overflow = 'hidden';
+    requestAnimationFrame(function() { sheet.classList.add('open'); });
+    go.focus();
+  }
+  function closeSheet() {
+    sheet.classList.remove('open');
+    document.documentElement.style.overflow = '';
+    setTimeout(function() { sheet.hidden = true; }, 250);
+    if (lastForm) { var btn = lastForm.querySelector('button'); if (btn) btn.focus(); }
+  }
+  sheet.querySelectorAll('[data-b15-close]').forEach(function(el) { el.addEventListener('click', closeSheet); });
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && !sheet.hidden) closeSheet(); });
+
+  go.addEventListener('click', function() {
+    go.disabled = true;
+    go.textContent = 'Opening checkout\u2026';
+    window.location.href = '/checkout';
+  });
+  /* Back from checkout (page restored from cache): make the button usable again */
+  window.addEventListener('pageshow', function() {
+    go.disabled = false;
+    var t = sheet.querySelector('[data-b15-total]');
+    go.innerHTML = 'Go to checkout \u00b7 <span data-b15-total>' + (t ? t.textContent : '') + '</span>';
+    forms.forEach(function(f) { var b = f.querySelector('button'); if (b) b.disabled = false; });
+  });
+
+  forms.forEach(function(form) {
+    form.addEventListener('submit', function(e) {
+      var idInput = form.querySelector('input[name="id"]');
+      if (!idInput) return;
+      e.preventDefault();
+      lastForm = form;
+      var btn = form.querySelector('button');
+      if (btn) btn.disabled = true;
+      /* One order at a time: clear the cart, add this pack, then show the order */
+      fetch('/cart/clear.js', { method: 'POST' })
+        .then(function() {
+          return fetch('/cart/add.js', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ items: [{ id: parseInt(idInput.value, 10), quantity: 1 }] })
+          });
+        })
+        .then(function(r) { if (!r.ok) throw new Error('cart add failed'); return fetch('/cart.js'); })
+        .then(function(r) { return r.json(); })
+        .then(function(cart) { if (btn) btn.disabled = false; openSheet(cart); })
+        .catch(function() { if (btn) btn.disabled = false; form.submit(); });
+    });
+  });
+})();
+</script>
