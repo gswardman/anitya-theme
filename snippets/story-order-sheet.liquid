@@ -29,7 +29,9 @@
 .b15-express-label{text-align:center;font-size:13px;color:#5f594c;margin-bottom:8px}
 .b15-express-form{display:none}
 .b15-express-form.on{display:block}
-.b15-express .shopify-payment-button__button{min-height:52px;border-radius:999px;overflow:hidden}
+.b15-express{--shopify-accelerated-checkout-button-block-size:50px;--shopify-accelerated-checkout-button-border-radius:999px;--shopify-accelerated-checkout-row-gap:8px;--shopify-accelerated-checkout-inline-alignment:center}
+.b15-express .shopify-payment-button__button{min-height:50px;border-radius:999px !important;overflow:hidden}
+.b15-express-single[hidden],.b15-express-row[hidden]{display:none}
 .b15-express .shopify-payment-button__more-options{display:none}
 .b15-express-or{display:flex;align-items:center;gap:10px;color:#8a8375;font-size:13px;margin:12px 0 2px}
 .b15-express-or:before,.b15-express-or:after{content:"";flex:1;border-top:1px solid #e4ded3}
@@ -48,10 +50,15 @@
 <li><b>Ships within one business day</b> from Utah, with DHL tracking.</li>
 <li><b>60-morning guarantee.</b> Not for you? Full refund within 60 days of delivery. Keep the jar.</li>
 </ul>
-{%- assign b15_product = all_products['calm-stack'] -%}
-{%- if b15_product != blank -%}
+{%- comment -%} Express checkout (23 Dec): the store's full wallet row (Shop Pay, Apple Pay, Google Pay, PayPal when on). The sheet empties the cart and adds one pack before it opens, so the row pays for that pack. If the row shows no buttons, the single Shopify button for the chosen pack shows instead. {%- endcomment -%}
 <div class="b15-express">
 <div class="b15-express-label">Express checkout</div>
+{%- if additional_checkout_buttons -%}
+<div class="b15-express-row" data-b15-row>{{ content_for_additional_checkout_buttons }}</div>
+{%- endif -%}
+{%- assign b15_product = all_products['calm-stack'] -%}
+{%- if b15_product != blank -%}
+<div class="b15-express-single" data-b15-single{% if additional_checkout_buttons %} hidden{% endif %}>
 {%- assign b15_ids = '68335831449991,68335831417223' | split: ',' -%}
 {%- for vid in b15_ids -%}
 {%- form 'product', b15_product, class: 'b15-express-form', data-b15-express: vid -%}
@@ -60,9 +67,10 @@
 {{ form | payment_button }}
 {%- endform -%}
 {%- endfor -%}
-<div class="b15-express-or"><span>or</span></div>
 </div>
 {%- endif -%}
+<div class="b15-express-or"><span>or pay by card</span></div>
+</div>
 <button type="button" class="b15-sheet-go" id="b15-sheet-go">Go to checkout · <span data-b15-total></span></button>
 <div class="b15-sheet-pay">Pay with Shop Pay, Apple Pay, Google Pay, PayPal or card.</div>
 <button type="button" class="b15-sheet-keep" data-b15-close>Keep reading</button>
@@ -98,6 +106,8 @@
     sheet.hidden = false;
     document.documentElement.style.overflow = 'hidden';
     requestAnimationFrame(function() { sheet.classList.add('open'); });
+    var row = sheet.querySelector('[data-b15-row]'), single = sheet.querySelector('[data-b15-single]');
+    if (row && single) setTimeout(function() { if (row.offsetHeight < 30) { row.hidden = true; single.hidden = false; } }, 1500);
     go.focus();
   }
   function closeSheet() {
