@@ -25,6 +25,14 @@
 .b15-sheet-x{position:absolute;top:12px;right:14px;background:none;border:0;font-size:26px;line-height:1;color:#5f594c;cursor:pointer;padding:6px}
 .b15-sheet-keep{display:block;width:100%;background:none;border:0;color:#5f594c;font-size:15px;text-decoration:underline;margin-top:10px;padding:8px;cursor:pointer;font-family:inherit}
 @media (min-width:861px){.b15-sheet{align-items:center}.b15-sheet-panel{border-radius:18px}}
+.b15-express{margin:4px 0 12px}
+.b15-express-label{text-align:center;font-size:13px;color:#5f594c;margin-bottom:8px}
+.b15-express-form{display:none}
+.b15-express-form.on{display:block}
+.b15-express .shopify-payment-button__button{min-height:52px;border-radius:999px;overflow:hidden}
+.b15-express .shopify-payment-button__more-options{display:none}
+.b15-express-or{display:flex;align-items:center;gap:10px;color:#8a8375;font-size:13px;margin:12px 0 2px}
+.b15-express-or:before,.b15-express-or:after{content:"";flex:1;border-top:1px solid #e4ded3}
 </style>
 
 <div class="b15-sheet" id="b15-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="b15-sheet-title">
@@ -40,6 +48,21 @@
 <li><b>Ships within one business day</b> from Utah, with DHL tracking.</li>
 <li><b>60-morning guarantee.</b> Not for you? Full refund within 60 days of delivery. Keep the jar.</li>
 </ul>
+{%- assign b15_product = all_products['calm-stack'] -%}
+{%- if b15_product != blank -%}
+<div class="b15-express">
+<div class="b15-express-label">Express checkout</div>
+{%- assign b15_ids = '68335831449991,68335831417223' | split: ',' -%}
+{%- for vid in b15_ids -%}
+{%- form 'product', b15_product, class: 'b15-express-form', data-b15-express: vid -%}
+<input type="hidden" name="id" value="{{ vid }}">
+<input type="hidden" name="quantity" value="1">
+{{ form | payment_button }}
+{%- endform -%}
+{%- endfor -%}
+<div class="b15-express-or"><span>or</span></div>
+</div>
+{%- endif -%}
 <button type="button" class="b15-sheet-go" id="b15-sheet-go">Go to checkout · <span data-b15-total></span></button>
 <div class="b15-sheet-pay">Pay with Shop Pay, Apple Pay, Google Pay, PayPal or card.</div>
 <button type="button" class="b15-sheet-keep" data-b15-close>Keep reading</button>
@@ -59,6 +82,7 @@
   function openSheet(cart) {
     var lines = sheet.querySelector('[data-b15-lines]');
     lines.innerHTML = '';
+    sheet.querySelectorAll('[data-b15-express]').forEach(function(f) { f.classList.toggle('on', f.getAttribute('data-b15-express') === String(window.__b15vid)); });
     (cart.items || []).forEach(function(it) {
       var name = it.product_title + ((it.variant_title && it.variant_title !== 'Default Title') ? ', ' + it.variant_title : '');
       var row = document.createElement('div');
@@ -104,6 +128,7 @@
       if (!idInput) return;
       e.preventDefault();
       lastForm = form;
+      window.__b15vid = idInput.value;
       var btn = form.querySelector('button');
       if (btn) btn.disabled = true;
       /* One order at a time: clear the cart, add this pack, then show the order */
