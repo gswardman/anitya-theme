@@ -24,6 +24,8 @@
   .story-v2 .sec-txt{flex:1 1 360px;min-width:0}
   .story-v2 .sh{font-size:30px}
   .story-v2 .v2-h1{font-size:42px!important}
+  .story-v2 .v2-hero{max-width:600px;margin:24px auto 0}
+  .story-v2 .v2-hero .sq-box{border-radius:12px}
 }
 </style>
 
@@ -39,7 +41,7 @@
 </div>
 
 {%- comment -%}── Hero image (the ads' opening frame) ──{%- endcomment -%}
-<div style="aspect-ratio:1/1;overflow:hidden"><img src="{{ 'story-b15-v2-hero.webp' | asset_url }}" alt="A glass of saffron water by a snowy window, with the words A doctor warned this could kill you" width="1080" height="1080" style="width:100%;height:100%;object-fit:cover;display:block"></div>
+<div class="v2-hero"><div class="sq-box"><img src="{{ 'story-b15-v2-hero.webp' | asset_url }}" alt="A glass of saffron water by a snowy window, with the words A doctor warned this could kill you" width="1080" height="1080"></div></div>
 
 <article style="max-width: 900px; margin: 0 auto; padding: 22px 20px 0; box-sizing: border-box; font-size: 17px; line-height: 1.6">
 
