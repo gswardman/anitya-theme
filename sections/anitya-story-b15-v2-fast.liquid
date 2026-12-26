@@ -1,0 +1,298 @@
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;1,9..144,400&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+.story-v2{margin:0;background:#ffffff;color:#15140f;font-family:Inter,system-ui,sans-serif}
+.story-v2 a{color:#8f5218}.story-v2 a:hover{color:#15140f}
+.story-v2 .p{margin:0 0 16px}
+.story-v2 .sec{margin:48px 0 0}
+.story-v2 .sq-box{aspect-ratio:1/1;overflow:hidden;border-radius:12px}
+.story-v2 .sq-box--wide{aspect-ratio:16/11}
+.story-v2 .sq-box--wider{aspect-ratio:16/10}
+.story-v2 .sq-box img{width:100%;height:100%;object-fit:cover;display:block}
+.story-v2 .sh{font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:26px;line-height:1.2;letter-spacing:-0.3px;margin:18px 0 14px;color:#15140f}
+.story-v2 .cta{display:block;text-align:center;background:#15140f;color:#efe9dc;text-decoration:none;font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:17px;padding:16px 18px;border-radius:999px;min-height:44px;box-sizing:border-box;border:none;cursor:pointer;width:100%}
+.story-v2 .cta:hover{background:#3a2a1a;color:#efe9dc}
+.story-v2 .q{border-left:3px solid #e9a85c;padding:2px 0 2px 14px;margin:0 0 14px}
+.story-v2 .qt{font-style:italic;margin:0 0 4px}
+.story-v2 .qs{font-size:13px;color:#5f594c;margin:0}
+.story-v2 .fq{border-top:1px solid #e4ddd2;padding:14px 0}
+.story-v2 .fqh{font-weight:700;margin:0 0 4px}
+.story-v2 .fqa{margin:0;font-size:15px;line-height:1.55}
+.story-v2 .tick{color:#a5601c;font-weight:700}
+@media screen and (min-width:750px){
+  .story-v2 .sec-row{display:flex;flex-wrap:wrap;gap:36px;align-items:flex-start}
+  .story-v2 .sec-img{flex:1 1 300px;min-width:0;max-width:380px}
+  .story-v2 .sec-txt{flex:1 1 360px;min-width:0}
+  .story-v2 .sh{font-size:30px}
+  .story-v2 .v2-h1{font-size:34px!important}
+  .story-v2 .v2-hero{max-width:440px;margin:16px auto 0}
+  .story-v2 .v2-hero .sq-box{border-radius:12px}
+  .story-v2 .v2-article{padding-top:16px}
+  .story-v2 .offer-row{display:flex;flex-wrap:wrap}
+  .story-v2 .offer-txt{flex:1 1 340px;min-width:0;order:-1}
+  .story-v2 .offer-img{flex:1 1 300px;min-width:0}
+}
+@media screen and (min-width:1100px){
+  .story-v2 .v2-h1{font-size:42px!important}
+}
+</style>
+
+<div class="story-v2">
+
+{%- comment -%}── Advertorial bar ──{%- endcomment -%}
+<div style="background: #5f594c; color: #ffffff; text-align: center; font-size: 13px; padding: 6px 16px">Advertorial</div>
+
+{%- comment -%}── Masthead ──{%- endcomment -%}
+<div style="background: #15140f; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between">
+<div style="font-family: Fraunces, Georgia, serif; font-size: 24px; color: #efe9dc">The Morning Notes</div>
+<img src="{{ 'story-b15-logo-cream.svg' | asset_url }}" alt="Anitya Labs" style="height: 28px; width: auto">
+</div>
+
+{%- comment -%}── Hero image (the ads' opening frame) ──{%- endcomment -%}
+<div class="v2-hero"><div class="sq-box"><img src="{{ 'story-b15-v2-hero.webp' | asset_url }}" alt="A glass of saffron water by a snowy window, with the words A doctor warned this could kill you" width="1080" height="1080"></div></div>
+
+<article class="v2-article" style="max-width: 900px; margin: 0 auto; padding: 22px 20px 0; box-sizing: border-box; font-size: 17px; line-height: 1.6">
+
+{%- comment -%}── Headline + byline ──{%- endcomment -%}
+<h1 class="v2-h1" style="font-family: Inter, system-ui, sans-serif; font-weight: 700; font-size: 30px; line-height: 1.15; letter-spacing: -0.5px; margin: 0 0 18px">A Thousand Years Ago, a Doctor Warned This Spice Could Kill You. With Joy. Here's What Scientists Found When They Finally Tested It.</h1>
+
+<div style="display: flex; align-items: center; gap: 12px; margin: 0 0 24px">
+<img src="{{ 'story-b15-author.jpg' | asset_url }}" alt="Geordie Wardman" width="400" height="400" style="width: 52px; height: 52px; border-radius: 50%; object-fit: cover; flex: 0 0 auto">
+<div style="font-size: 15px; line-height: 1.45">By <strong>Geordie Wardman</strong>, founder of Anitya Labs<br><span style="color: #5f594c">Updated December 2026 · 5 minute read</span></div>
+</div>
+
+{%- comment -%}── Intro ──{%- endcomment -%}
+<p class="p">For about six hundred years, every doctor trained in Europe read the same warning about one spice. Too much of it, the book said, and you would die of happiness.</p>
+<p class="p">Most people have this spice in a kitchen drawer. Almost nobody knows the story. And the reason some people who take it as a supplement and swear it is life changing is subtle.</p>
+<p class="p">I'll tell you the whole thing in five parts.</p>
+<div style="background: #f7f4ee; border-radius: 10px; padding: 14px 18px; font-size: 15px"><strong>Note:</strong> read this before you buy another supplement that ends up at the back of the cupboard.</div>
+
+{%- comment -%}── Part 1: The doctor who wrote it down ──{%- endcomment -%}
+<div class="sec">
+<div class="sec-row">
+<div class="sec-img">
+<div class="sq-box"><img src="{{ 'story-b15-v2-p1-avicenna.webp' | asset_url }}" alt="Woodcut of Avicenna from an early printed Canon of Medicine" width="1080" height="1080"></div>
+<p style="font-size: 13px; color: #5f594c; margin: 8px 0 0">Avicenna, from the title page of an early printed Canon of Medicine. Image: Wellcome Collection</p>
+</div>
+<div class="sec-txt">
+<h2 class="sh" style="margin-top: 0">1. The doctor who wrote it down</h2>
+<p class="p">His name was Avicenna. Around the year 1025 he finished a book called the Canon of Medicine. It was copied by hand across Persia and Europe and taught in European universities for about six hundred years.</p>
+<p class="p">In it, he wrote that ten and a half grams of one spice was fatal, <strong>"due to the induction of extreme joy."</strong></p>
+<p class="p">He didn't file it under poisons. He listed it among the exhilarants: the things physicians of his time used for centuries to help lift the spirits.</p>
+<p style="margin: 0"><strong>The spice was saffron</strong>, and it's known as the world's most expensive spice. A war was fought over it.</p>
+</div>
+</div>
+</div>
+
+{%- comment -%}── Part 2: Why a kitchen spice ended up in a medical book ──{%- endcomment -%}
+<div class="sec">
+<div class="sec-row">
+<div class="sec-img">
+<div class="sq-box"><img src="{{ 'story-b15-v2-p2-harvest.webp' | asset_url }}" alt="Hands picking crocus flowers into baskets at dawn" width="1080" height="1080" loading="lazy"></div>
+</div>
+<div class="sec-txt">
+<h2 class="sh" style="margin-top: 0">2. Why a kitchen spice ended up in a medical book</h2>
+<p class="p">Saffron comes from one crocus flower, picked by hand, one flower at a time. It has been grown, traded and argued over for thousands of years.</p>
+<p class="p">It was so valuable that medieval monks used it in their manuscripts as a stand-in for gold leaf.</p>
+<p style="margin: 0">A spice that expensive doesn't end up in a doctor's book by accident. People kept paying for it because of how they said it made them feel.</p>
+</div>
+</div>
+</div>
+
+{%- comment -%}── Part 3: Nine hundred years later, doctors put it to a fair test ──{%- endcomment -%}
+<div class="sec">
+<div class="sec-row">
+<div class="sec-img">
+<div class="sq-box"><img src="{{ 'story-b15-v2-p3-office.webp' | asset_url }}" alt="A researcher at a desk with an old CRT computer and stacks of papers" width="1080" height="1080" loading="lazy"></div>
+</div>
+<div class="sec-txt">
+<h2 class="sh" style="margin-top: 0">3. Nine hundred years later, doctors put it to a fair test</h2>
+<p class="p">Avicenna could only watch his patients. Modern doctors did something he never could. Half the people got the spice. Half got a look-alike capsule. Nobody knew which one they had.</p>
+</div>
+</div>
+
+{%- comment -%}── Research box (Swarva: image left, text right) ──{%- endcomment -%}
+<div class="sec" style="margin-top: 18px">
+<div class="sec-row">
+<div class="sec-img">
+<div class="sq-box"><img src="{{ 'story-b15-v2-p3-ab.webp' | asset_url }}" alt="Two cups marked A and B, held in gloved hands" width="1080" height="674" loading="lazy"></div>
+</div>
+<div class="sec-txt">
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #8f5218; margin: 0 0 8px">WHAT THE RESEARCH LOOKED LIKE</div>
+<div style="display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px 10px; font-size: 15px; line-height: 1.45; margin: 0 0 16px">
+<div style="font-weight: 700">2004</div><div>The first randomised, placebo-controlled trial of saffron and mood.<sup>2</sup></div>
+<div style="font-weight: 700">2019</div><div>A review in Nutrition Reviews gathered the randomised trials in one place.<sup>3</sup></div>
+<div style="font-weight: 700">Since 2018</div><div>Teams in Australia and Europe kept going, with adults who simply wanted their days to feel better.</div>
+<div style="font-weight: 700">Every trial</div><div>People rated how they felt, week after week, on a written record.</div>
+</div>
+<p class="p">Here's what most saffron brands won't tell you. The trials used particular extracts. Unless a brand sells that exact extract, no study has tested what's in its bottle.</p>
+<p style="margin: 0">When I read hundreds of reviews from people who had tried saffron, the ones who stuck with it and kept track were the ones who could tell you what it did.</p>
+</div>
+</div>
+</div>
+</div>
+
+{%- comment -%}── Mid-page CTA ──{%- endcomment -%}
+<div style="max-width: 520px; margin: 32px auto 0">
+<form action="/cart/add" method="post" data-b15-buy>
+<input type="hidden" name="id" value="68335831449991">
+<input type="hidden" name="quantity" value="1">
+<input type="hidden" name="return_to" value="/checkout">
+<button class="cta" type="submit">Start your 60 mornings: 3 bottles for $78</button>
+</form>
+</div>
+
+{%- comment -%}── Part 4: Maybe your mornings look like this ──{%- endcomment -%}
+<div class="sec">
+<div class="sec-row">
+<div class="sec-img">
+<div class="sq-box"><img src="{{ 'story-b15-v2-p4-kitchen.webp' | asset_url }}" alt="A woman standing in her kitchen, turned away from the window" width="1080" height="1080" loading="lazy"></div>
+</div>
+<div class="sec-txt">
+<h2 class="sh" style="margin-top: 0">4. Maybe your mornings look like this</h2>
+<p class="p">You are waking up at 4am with a racing mind, checking your emails and thinking about that last work email.</p>
+<p class="p">By seven you've snapped at someone you love, and you're not sure why.</p>
+<p class="p">Every small job feels like a mountain.</p>
+<p class="p">Someone you live with has started to notice the short fuse.</p>
+<p class="p">None of that is a diagnosis, and you can't put your finger on it. It's a morning that starts wrong, again and again, until it feels normal.</p>
+<p style="margin: 0">So you try something. Maybe Ashwagandha or another supplement. And two weeks later, you're not sure it did anything.</p>
+</div>
+</div>
+</div>
+
+{%- comment -%}── Part 5: Why most people say saffron did nothing ──{%- endcomment -%}
+<div class="sec">
+<div class="sec-row">
+<div class="sec-img">
+<div class="sq-box"><img src="{{ 'story-b15-v2-p5-cupboard.webp' | asset_url }}" alt="A cupboard full of half-empty supplement bottles" width="1080" height="1080" loading="lazy"></div>
+</div>
+<div class="sec-txt">
+<h2 class="sh" style="margin-top: 0">5. Why most people say saffron did nothing</h2>
+<p class="p" style="margin-bottom: 14px">Read the reviews of almost any saffron supplement and the same story comes up:</p>
+<div class="q"><p class="qt">"So you buy some of whatever, take it for a few days and then forget to keep taking it. Then you forget what it's for so you toss it in the cabinet of forgotten herbs."</p><p class="qs">Amazon review of a saffron supplement, 619 people found it helpful</p></div>
+<div class="q" style="margin-bottom: 16px"><p class="qt">"It's been a couple weeks, and nothing."</p><p class="qs">Amazon review of a saffron supplement</p></div>
+<p class="p">Saffron is subtle. Most bottles run out at 30 days. Most people stop at two weeks. And almost nobody writes anything down. Can you say how your mornings felt three Tuesdays ago?</p>
+<p class="p"><strong>The trials had a record. You don't.</strong> That's the gap. Not the spice. The tracking.</p>
+<p style="margin: 0">I know that cupboard. I took ashwagandha for about six months, never wrote a thing down, and stopped. I still can't tell you if it was the herb or my memory.</p>
+</div>
+</div>
+</div>
+
+{%- comment -%}── Part 6: Run your own 60-morning study ──{%- endcomment -%}
+<div class="sec">
+<div class="sec-row">
+<div class="sec-img">
+<div class="sq-box"><img src="{{ 'story-b15-v2-p6-calendar.webp' | asset_url }}" alt="A January 2027 wall calendar in a sunny kitchen" width="1080" height="1080" loading="lazy"></div>
+</div>
+<div class="sec-txt">
+<h2 class="sh" style="margin-top: 0">The part nobody else gives you: run your own 60-morning study</h2>
+<p class="p">Every bottle of Morning Saffron comes with the free Anitya app.</p>
+<p class="p">Each morning: one capsule, then one tap. Pick one of six icons, from stormy to full sun, for how the morning feels. A few seconds. Your streak keeps you going on the days you'd forget.</p>
+<p class="p">By day 60 you have what the researchers had: a record written at the time, not a memory. If something shifts, you'll see it. If it fades, you'll see that too. You can also ask the person you live with.</p>
+<p style="margin: 0">And the bottle is the simplest thing you can test: one capsule, one ingredient, 88.5 mg of saffron extract, about 1/120th of Avicenna's warning. It supports mood.* No blend, no ashwagandha. Whatever your record shows, you know what you were testing.</p>
+</div>
+</div>
+</div>
+
+{%- comment -%}── Offer card ──{%- endcomment -%}
+<h2 style="font-weight: 700; font-size: 26px; text-align: center; margin: 56px 0 6px">Your 60-morning kit</h2>
+<p style="text-align: center; color: #5f594c; margin: 0 0 18px; font-size: 15px">We suggest 3 bottles: 180 mornings, enough for a fair test.</p>
+
+<div class="offer-row" style="border: 2px solid #15140f; border-radius: 16px; overflow: hidden">
+{%- comment -%}── Packshot panel (first in DOM = on top on mobile, order puts it right on desktop) ──{%- endcomment -%}
+<div class="offer-img" style="background: #f7f4ee; display: flex; align-items: center; justify-content: center; padding: 30px; box-sizing: border-box; min-height: 360px; position: relative">
+<img src="{{ 'story-b15-jar.png' | asset_url }}" alt="A bottle of Morning Saffron" width="583" height="1100" style="height: 300px; width: auto; filter: drop-shadow(0 24px 30px rgba(0,0,0,0.28))" loading="lazy">
+<div style="position: absolute; top: 18px; right: 18px; background: #15140f; color: #efe9dc; font-weight: 700; font-size: 15px; padding: 8px 14px; border-radius: 999px">x3</div>
+</div>
+{%- comment -%}── Text + CTA (order:-1 on desktop = left column) ──{%- endcomment -%}
+<div class="offer-txt" style="padding: 24px 22px; box-sizing: border-box">
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #8f5218">BUY 2, GET 1 FREE</div>
+<div style="font-weight: 700; font-size: 26px; margin: 2px 0">3 bottles for $78 <span style="font-size: 17px; color: #5f594c; text-decoration: line-through; font-weight: 400">$117</span></div>
+<div style="color: #5f594c; font-size: 15px; margin: 0 0 12px">180 mornings, 43¢ a morning</div>
+<div style="font-size: 15px; line-height: 1.7; margin: 0 0 14px">
+<span class="tick">✓</span> 180 mornings of saffron, one capsule a day<br>
+<span class="tick">✓</span> The free Anitya app, for life<br>
+<span class="tick">✓</span> The 21 Mornings guide<br>
+<span class="tick">✓</span> Free US shipping, ships within one business day<br>
+<span class="tick">✓</span> No subscription, nothing to cancel
+</div>
+<form action="/cart/add" method="post" data-b15-buy>
+<input type="hidden" name="id" value="68335831449991">
+<input type="hidden" name="quantity" value="1">
+<input type="hidden" name="return_to" value="/checkout">
+<button class="cta" type="submit">Get 3 bottles · $78</button>
+</form>
+<form action="/cart/add" method="post" data-b15-buy style="margin: 12px 0 0; text-align: center">
+<input type="hidden" name="id" value="68335831417223">
+<input type="hidden" name="quantity" value="1">
+<input type="hidden" name="return_to" value="/checkout">
+<button type="submit" style="background: none; border: none; color: #8f5218; font-family: Inter, system-ui, sans-serif; font-size: 15px; cursor: pointer; padding: 0; text-decoration: underline">Or start with one bottle: $39 for 60 mornings</button>
+</form>
+</div>
+</div>
+
+{%- comment -%}── Guarantee with 60 MORNINGS seal ──{%- endcomment -%}
+<div style="display: flex; gap: 14px; align-items: center; background: #f7f4ee; border-radius: 12px; padding: 16px; margin: 16px 0 0">
+<div style="flex: 0 0 auto; width: 64px; height: 64px; border-radius: 50%; border: 2px solid #a5601c; color: #8f5218; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1"><div style="font-weight: 700; font-size: 22px">60</div><div style="font-size: 9px; font-weight: 700; letter-spacing: 0.5px; margin-top: 2px">MORNINGS</div></div>
+<div><div style="font-weight: 700; font-size: 17px; margin: 0 0 4px">Try it for 60 mornings. Keep the bottle either way.</div><div style="font-size: 15px; line-height: 1.5">If your record says no, email us within 60 days of delivery for a full refund. Nothing to send back.</div></div>
+</div>
+
+{%- comment -%}── Questions ──{%- endcomment -%}
+<h2 style="font-weight: 700; font-size: 26px; margin: 48px 0 6px">Questions</h2>
+<div class="fq"><p class="fqh">Why 60 mornings?</p><p class="fqa">Saffron is subtle, and most people stop at two weeks. Sixty mornings gives your record time to show something, or nothing.</p></div>
+<div class="fq"><p class="fqh">Do I have to use the app?</p><p class="fqa">No, but it's the point. It's free for life with every order and takes a few seconds a morning.</p></div>
+<div class="fq"><p class="fqh">What's in it?</p><p class="fqa">One ingredient: 88.5 mg of saffron extract in a vegetarian capsule. Made in a cGMP facility in Utah, checked lot by lot by Ethos Analytics, an independent lab in Phoenix, Arizona.</p></div>
+<div class="fq"><p class="fqh">Is it a subscription?</p><p class="fqa">No. You pay once. Nothing to cancel.</p></div>
+<div class="fq"><p class="fqh">Who shouldn't take it?</p><p class="fqa">Don't take it if you're pregnant or breastfeeding, or if you have bipolar disorder. If you take antidepressants or other mood medication, ADHD medication or blood pressure medication, ask your doctor first.</p></div>
+<div class="fq" style="border-bottom: 1px solid #e4ddd2"><p class="fqh">Where can I buy it?</p><p class="fqa">Only here, from Anitya Labs. It isn't sold on Amazon or in shops.</p></div>
+
+{%- comment -%}── About the author ──{%- endcomment -%}
+<div style="display: flex; gap: 14px; align-items: flex-start; margin: 40px 0 0">
+<img src="{{ 'story-b15-author.jpg' | asset_url }}" alt="Geordie Wardman" width="400" height="400" style="flex: 0 0 auto; width: 72px; height: 72px; border-radius: 50%; object-fit: cover" loading="lazy">
+<div>
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #8f5218; margin: 0 0 4px">ABOUT THE AUTHOR</div>
+<div style="font-size: 15px; line-height: 1.55">Geordie Wardman founded Anitya Labs. He has kept a morning practice every day for more than 2,900 days, and built the Anitya app to keep an honest record of his own mornings. Morning Saffron is the one ingredient he decided was worth testing that way.</div>
+</div>
+</div>
+
+</article>
+
+{%- comment -%}── Dark closing band ──{%- endcomment -%}
+<div style="background: #15140f; color: #efe9dc; padding: 36px 20px 32px; margin: 44px 0 0; text-align: center">
+<div style="font-family: Fraunces, Georgia, serif; font-size: 28px; line-height: 1.2; margin: 0 0 8px">Start your 60 mornings</div>
+<div style="font-size: 15px; color: #d8d0c0; margin: 0 0 20px">3 bottles, 180 mornings, 43¢ a morning. Keep the bottle either way.</div>
+<div style="max-width: 520px; margin: 0 auto">
+<form action="/cart/add" method="post" data-b15-buy>
+<input type="hidden" name="id" value="68335831449991">
+<input type="hidden" name="quantity" value="1">
+<input type="hidden" name="return_to" value="/checkout">
+<button type="submit" style="display: block; width: 100%; text-align: center; background: #efe9dc; color: #15140f; font-family: Inter, system-ui, sans-serif; font-weight: 700; font-size: 17px; padding: 16px; border-radius: 999px; border: none; cursor: pointer; min-height: 44px; box-sizing: border-box">Get 3 bottles · $78</button>
+</form>
+<form action="/cart/add" method="post" data-b15-buy style="margin: 14px 0 0">
+<input type="hidden" name="id" value="68335831417223">
+<input type="hidden" name="quantity" value="1">
+<input type="hidden" name="return_to" value="/checkout">
+<button type="submit" style="background: none; border: none; color: #e9c48f; font-family: Inter, system-ui, sans-serif; font-size: 15px; cursor: pointer; padding: 0; text-decoration: underline">Or start with one bottle: $39</button>
+</form>
+</div>
+<div style="font-size: 13px; color: #d8d0c0; margin: 18px 0 0">Free US shipping · No subscription · Ships in one business day</div>
+</div>
+
+{%- comment -%}── Footer ──{%- endcomment -%}
+<div style="padding: 22px 20px 36px; background: #f7f4ee; font-size: 12px; line-height: 1.55; color: #5f594c">
+<div style="max-width: 900px; margin: 0 auto">
+<p style="margin: 0 0 10px">*These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure or prevent any disease. The history and research described above are about saffron in general, not about this product, and are not a claim about what it does.</p>
+<p style="margin: 0 0 10px">Sources: 1. Javadi B, Sahebkar A, Emami SA, Iranian Journal of Basic Medical Sciences, 2013. 2. Akhondzadeh S et al., 2004. 3. Marx W et al., Nutrition Reviews, 2019.</p>
+<p style="margin: 0">This page is an advertisement from Anitya Labs.</p>
+</div>
+</div>
+
+{% render 'story-order-sheet-fast' %}
+</div>
+
+{% schema %}
+{
+  "name": "B15 Story Page v2",
+  "tag": "section",
+  "class": "story-b15-v2-section"
+}
+{% endschema %}

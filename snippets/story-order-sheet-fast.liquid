@@ -1,0 +1,212 @@
+{%- comment -%}
+  Order summary sheet for the B15 story page (22 Dec 2026).
+  Same step as the product page (calm-stack-v2): a buy button adds to cart in the background,
+  this sheet shows the order, then "Go to checkout" opens checkout.
+  The buy forms stay as plain forms, so without JavaScript they still go straight to checkout.
+{%- endcomment -%}
+<link rel="preconnect" href="https://cdn.shopify.com" crossorigin>
+<link rel="preconnect" href="https://shop.app" crossorigin>
+<style>
+.b15-sheet{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:1000;display:flex;align-items:flex-end;justify-content:center;font-family:Inter,system-ui,sans-serif}
+.b15-sheet[hidden]{display:none}
+.b15-sheet .b15-sheet-bg{display:block;position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;background:rgba(21,20,15,.45);opacity:0;transition:opacity .2s}
+.b15-sheet-panel{position:relative;width:100%;max-width:520px;background:#fbf8f2;color:#15140f;border-radius:18px 18px 0 0;padding:22px 22px calc(18px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .25s ease-out;max-height:92vh;overflow:auto;box-sizing:border-box}
+.b15-sheet.open .b15-sheet-bg{opacity:1}
+.b15-sheet.open .b15-sheet-panel{transform:translateY(0)}
+.b15-sheet-title{font-family:Fraunces,Georgia,serif;font-size:26px;margin:0 0 8px}
+.b15-sheet-row{display:flex;justify-content:space-between;gap:12px;font-size:16px;padding:6px 0}
+.b15-sheet-total{display:flex;justify-content:space-between;font-weight:700;font-size:18px;border-top:1px solid #e4ded3;margin-top:6px;padding-top:10px}
+.b15-sheet-list{list-style:none;margin:14px 0;padding:0;font-size:15px;line-height:1.45;color:#4a443a}
+.b15-sheet-list li{padding:4px 0 4px 26px;position:relative}
+.b15-sheet-list li:before{content:"\2713";position:absolute;left:4px;color:#a5601c;font-weight:700}
+.b15-sheet-go{display:block;width:100%;text-align:center;background:#15140f;color:#efe9dc;font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:18px;padding:18px 20px;border-radius:999px;min-height:44px;border:none;cursor:pointer}
+.b15-sheet-go:disabled{opacity:.75;cursor:default}
+.b15-sheet-pay{text-align:center;font-size:13px;color:#5f594c;margin-top:8px}
+.b15-sheet-x{position:absolute;top:12px;right:14px;background:none;border:0;font-size:26px;line-height:1;color:#5f594c;cursor:pointer;padding:6px}
+.b15-sheet-keep{display:block;width:100%;background:none;border:0;color:#5f594c;font-size:15px;text-decoration:underline;margin-top:10px;padding:8px;cursor:pointer;font-family:inherit}
+@media (min-width:861px){.b15-sheet{align-items:center}.b15-sheet-panel{border-radius:18px}}
+.b15-express{margin:4px 0 12px}
+.b15-express-label{text-align:center;font-size:13px;color:#5f594c;margin-bottom:8px}
+.b15-express-form{display:none}
+.b15-express-form.on{display:block}
+.b15-express{--shopify-accelerated-checkout-button-block-size:50px;--shopify-accelerated-checkout-button-border-radius:999px;--shopify-accelerated-checkout-row-gap:8px;--shopify-accelerated-checkout-inline-alignment:center}
+.b15-express .shopify-payment-button__button{min-height:50px;border-radius:999px !important;overflow:hidden}
+.b15-express-single[hidden],.b15-express-row[hidden]{display:none}
+.b15-express .shopify-payment-button__more-options{display:none}
+.b15-express-or{display:flex;align-items:center;gap:10px;color:#8a8375;font-size:13px;margin:12px 0 2px}
+.b15-express-or:before,.b15-express-or:after{content:"";flex:1;border-top:1px solid #e4ded3}
+</style>
+
+<div class="b15-sheet" id="b15-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="b15-sheet-title">
+<div class="b15-sheet-bg" data-b15-close></div>
+<div class="b15-sheet-panel">
+<button type="button" class="b15-sheet-x" data-b15-close aria-label="Close">&times;</button>
+<div class="b15-sheet-title" id="b15-sheet-title">Your order</div>
+<div data-b15-lines></div>
+<div class="b15-sheet-row"><span>Shipping</span><span>Free (US)</span></div>
+<div class="b15-sheet-total"><span>Total today</span><span data-b15-total></span></div>
+<ul class="b15-sheet-list">
+<li><b>One payment.</b> No subscription, nothing renews.</li>
+<li><b>Ships within one business day</b> from Utah, with DHL tracking.</li>
+<li><b>60-morning guarantee.</b> Not for you? Full refund within 60 days of delivery. Keep the jar.</li>
+</ul>
+{%- comment -%} Express checkout (23 Dec): the store's full wallet row (Shop Pay, Apple Pay, Google Pay, PayPal when on). The sheet empties the cart and adds one pack before it opens, so the row pays for that pack. If the row shows no buttons, the single Shopify button for the chosen pack shows instead. {%- endcomment -%}
+<div class="b15-express">
+<div class="b15-express-label">Express checkout</div>
+{%- if additional_checkout_buttons -%}
+<div class="b15-express-row" data-b15-row>{{ content_for_additional_checkout_buttons }}</div>
+{%- endif -%}
+{%- assign b15_product = all_products['calm-stack'] -%}
+{%- if b15_product != blank -%}
+<div class="b15-express-single" data-b15-single{% if additional_checkout_buttons %} hidden{% endif %}>
+{%- assign b15_ids = '68335831449991,68335831417223' | split: ',' -%}
+{%- for vid in b15_ids -%}
+{%- form 'product', b15_product, class: 'b15-express-form', data-b15-express: vid -%}
+<input type="hidden" name="id" value="{{ vid }}">
+<input type="hidden" name="quantity" value="1">
+{{ form | payment_button }}
+{%- endform -%}
+{%- endfor -%}
+</div>
+{%- endif -%}
+<div class="b15-express-or"><span>or pay by card</span></div>
+</div>
+<button type="button" class="b15-sheet-go" id="b15-sheet-go">Go to checkout · <span data-b15-total></span></button>
+<div class="b15-sheet-pay">Pay with Shop Pay, Apple Pay, Google Pay, PayPal or card.</div>
+<button type="button" class="b15-sheet-keep" data-b15-close>Keep reading</button>
+</div>
+</div>
+{%- comment -%} Fast version (26 Dec): the sheet opens at once from the pack's own details. The cart is filled in the background. Wallet buttons and Go to checkout wait for the cart, so nobody can pay for the wrong thing. {%- endcomment -%}
+<style>
+.b15-express.wait{opacity:.45;pointer-events:none}
+.b15-sheet-wait{text-align:center;font-size:13px;color:#5f594c;margin:8px 0 0}
+.b15-sheet-wait[hidden]{display:none}
+</style>
+{%- assign b15f_product = all_products['calm-stack'] -%}
+<script>
+window.__b15packs = {
+{%- if b15f_product != blank -%}
+{%- for v in b15f_product.variants -%}
+"{{ v.id }}": { "name": {{ b15f_product.title | append: ', ' | append: v.title | remove: ', Default Title' | json }}, "price": {{ v.price | json }} }{% unless forloop.last %},{% endunless %}
+{%- endfor -%}
+{%- endif -%}
+};
+(function() {
+  var sheet = document.getElementById('b15-sheet');
+  var go = document.getElementById('b15-sheet-go');
+  if (!sheet || !go || !window.fetch || !window.Promise) return;
+  var forms = document.querySelectorAll('form[data-b15-buy]');
+  var express = sheet.querySelector('.b15-express');
+  var lastForm = null;
+  var ready = null;
+  var token = 0;
+  var queue = Promise.resolve();
+  var wait = document.createElement('div');
+  wait.className = 'b15-sheet-wait';
+  wait.hidden = true;
+  go.parentNode.insertBefore(wait, go.nextSibling);
+
+  function money(cents) { return '$' + (cents / 100).toFixed(cents % 100 === 0 ? 0 : 2); }
+  function goLabel() {
+    var t = sheet.querySelector('[data-b15-total]');
+    go.disabled = false;
+    go.innerHTML = 'Go to checkout \u00b7 <span data-b15-total>' + (t ? t.textContent : '') + '</span>';
+  }
+  function setLines(items, total) {
+    var lines = sheet.querySelector('[data-b15-lines]');
+    lines.innerHTML = '';
+    items.forEach(function(it) {
+      var row = document.createElement('div');
+      row.className = 'b15-sheet-row';
+      var a = document.createElement('span');
+      a.textContent = it.name + (it.qty > 1 ? ' \u00d7 ' + it.qty : '');
+      var b = document.createElement('span');
+      b.textContent = money(it.price);
+      row.appendChild(a); row.appendChild(b);
+      lines.appendChild(row);
+    });
+    sheet.querySelectorAll('[data-b15-total]').forEach(function(el) { el.textContent = money(total); });
+  }
+  function setWaiting(on) {
+    if (express) express.classList.toggle('wait', on);
+    wait.textContent = 'Getting your order ready\u2026';
+    wait.hidden = !on;
+  }
+  function showSheet() {
+    sheet.querySelectorAll('[data-b15-express]').forEach(function(f) { f.classList.toggle('on', f.getAttribute('data-b15-express') === String(window.__b15vid)); });
+    sheet.hidden = false;
+    document.documentElement.style.overflow = 'hidden';
+    requestAnimationFrame(function() { sheet.classList.add('open'); });
+    var row = sheet.querySelector('[data-b15-row]'), single = sheet.querySelector('[data-b15-single]');
+    if (row && single) setTimeout(function() { if (row.offsetHeight < 30) { row.hidden = true; single.hidden = false; } }, 1500);
+    go.focus();
+  }
+  function closeSheet() {
+    sheet.classList.remove('open');
+    document.documentElement.style.overflow = '';
+    setTimeout(function() { sheet.hidden = true; }, 250);
+    if (lastForm) { var btn = lastForm.querySelector('button'); if (btn) btn.focus(); }
+  }
+  sheet.querySelectorAll('[data-b15-close]').forEach(function(el) { el.addEventListener('click', closeSheet); });
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && !sheet.hidden) closeSheet(); });
+
+  go.addEventListener('click', function() {
+    go.disabled = true;
+    go.textContent = 'Opening checkout\u2026';
+    var form = lastForm;
+    (ready || Promise.reject()).then(function() {
+      window.location.href = '/checkout';
+    }, function() {
+      /* Background add failed: send the plain form, which adds the pack and opens checkout */
+      if (form) form.submit(); else goLabel();
+    });
+  });
+  window.addEventListener('pageshow', function() {
+    goLabel();
+    forms.forEach(function(f) { var b = f.querySelector('button'); if (b) b.disabled = false; });
+  });
+
+  forms.forEach(function(form) {
+    form.addEventListener('submit', function(e) {
+      var idInput = form.querySelector('input[name="id"]');
+      if (!idInput) return;
+      var vid = String(idInput.value);
+      var pack = window.__b15packs[vid];
+      if (!pack) return;
+      e.preventDefault();
+      lastForm = form;
+      window.__b15vid = vid;
+      var mine = ++token;
+      setLines([{ name: pack.name, qty: 1, price: pack.price }], pack.price);
+      setWaiting(true);
+      goLabel();
+      showSheet();
+      /* One order at a time: clear the cart, then add this pack. Taps run in order. */
+      ready = queue = queue.catch(function() {}).then(function() {
+        return fetch('/cart/clear.js', { method: 'POST', headers: { 'Accept': 'application/json' } });
+      }).then(function() {
+        return fetch('/cart/add.js', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ items: [{ id: parseInt(vid, 10), quantity: 1 }] })
+        });
+      }).then(function(r) { if (!r.ok) throw new Error('cart add failed'); });
+      ready.then(function() {
+        if (mine !== token) return;
+        setWaiting(false);
+        fetch('/cart.js').then(function(r) { return r.json(); }).then(function(cart) {
+          if (mine !== token || !cart.items || !cart.items.length) return;
+          setLines(cart.items.map(function(it) {
+            return { name: it.product_title + ((it.variant_title && it.variant_title !== 'Default Title') ? ', ' + it.variant_title : ''), qty: it.quantity, price: it.final_line_price };
+          }), cart.total_price);
+          if (!go.disabled) goLabel();
+        }).catch(function() {});
+      }, function() {
+        if (mine !== token) return;
+        wait.textContent = 'Tap Go to checkout to finish your order.';
+        wait.hidden = false;
+      });
+    });
+  });
+})();
+</script>
