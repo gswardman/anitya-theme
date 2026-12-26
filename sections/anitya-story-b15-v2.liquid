@@ -133,7 +133,7 @@
 
 {%- comment -%}── Mid-page CTA ──{%- endcomment -%}
 <div style="max-width: 520px; margin: 32px auto 0">
-<form action="/cart/add" method="post">
+<form action="/cart/add" method="post" data-b15-buy>
 <input type="hidden" name="id" value="68335831449991">
 <input type="hidden" name="quantity" value="1">
 <input type="hidden" name="return_to" value="/checkout">
@@ -215,13 +215,13 @@
 <span class="tick">✓</span> Free US shipping, ships within one business day<br>
 <span class="tick">✓</span> No subscription, nothing to cancel
 </div>
-<form action="/cart/add" method="post">
+<form action="/cart/add" method="post" data-b15-buy>
 <input type="hidden" name="id" value="68335831449991">
 <input type="hidden" name="quantity" value="1">
 <input type="hidden" name="return_to" value="/checkout">
 <button class="cta" type="submit">Get 3 bottles · $78</button>
 </form>
-<form action="/cart/add" method="post" style="margin: 12px 0 0; text-align: center">
+<form action="/cart/add" method="post" data-b15-buy style="margin: 12px 0 0; text-align: center">
 <input type="hidden" name="id" value="68335831417223">
 <input type="hidden" name="quantity" value="1">
 <input type="hidden" name="return_to" value="/checkout">
@@ -261,13 +261,13 @@
 <div style="font-family: Fraunces, Georgia, serif; font-size: 28px; line-height: 1.2; margin: 0 0 8px">Start your 60 mornings</div>
 <div style="font-size: 15px; color: #d8d0c0; margin: 0 0 20px">3 bottles, 180 mornings, 43¢ a morning. Keep the bottle either way.</div>
 <div style="max-width: 520px; margin: 0 auto">
-<form action="/cart/add" method="post">
+<form action="/cart/add" method="post" data-b15-buy>
 <input type="hidden" name="id" value="68335831449991">
 <input type="hidden" name="quantity" value="1">
 <input type="hidden" name="return_to" value="/checkout">
 <button type="submit" style="display: block; width: 100%; text-align: center; background: #efe9dc; color: #15140f; font-family: Inter, system-ui, sans-serif; font-weight: 700; font-size: 17px; padding: 16px; border-radius: 999px; border: none; cursor: pointer; min-height: 44px; box-sizing: border-box">Get 3 bottles · $78</button>
 </form>
-<form action="/cart/add" method="post" style="margin: 14px 0 0">
+<form action="/cart/add" method="post" data-b15-buy style="margin: 14px 0 0">
 <input type="hidden" name="id" value="68335831417223">
 <input type="hidden" name="quantity" value="1">
 <input type="hidden" name="return_to" value="/checkout">
@@ -286,6 +286,7 @@
 </div>
 </div>
 
+{% render 'story-order-sheet' %}
 </div>
 
 {% schema %}
