@@ -27,6 +27,9 @@
   .story-v2 .v2-hero{max-width:440px;margin:16px auto 0}
   .story-v2 .v2-hero .sq-box{border-radius:12px}
   .story-v2 .v2-article{padding-top:16px}
+  .story-v2 .offer-row{display:flex;flex-wrap:wrap}
+  .story-v2 .offer-txt{flex:1 1 340px;min-width:0;order:-1}
+  .story-v2 .offer-img{flex:1 1 300px;min-width:0}
 }
 @media screen and (min-width:1100px){
   .story-v2 .v2-h1{font-size:42px!important}
@@ -107,22 +110,25 @@
 </div>
 </div>
 
-{%- comment -%}── Research box ──{%- endcomment -%}
-<div style="border: 1px solid #e4ddd2; border-radius: 12px; overflow: hidden; margin: 18px 0">
-<div class="sq-box sq-box--wider"><img src="{{ 'story-b15-v2-p3-ab.webp' | asset_url }}" alt="Two cups marked A and B, held in gloved hands" width="1080" height="674" loading="lazy"></div>
-<div style="padding: 14px 16px; background: #f7f4ee">
+{%- comment -%}── Research box (Swarva: image left, text right) ──{%- endcomment -%}
+<div class="sec" style="margin-top: 18px">
+<div class="sec-row">
+<div class="sec-img">
+<div class="sq-box"><img src="{{ 'story-b15-v2-p3-ab.webp' | asset_url }}" alt="Two cups marked A and B, held in gloved hands" width="1080" height="674" loading="lazy"></div>
+</div>
+<div class="sec-txt">
 <div style="font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #8f5218; margin: 0 0 8px">WHAT THE RESEARCH LOOKED LIKE</div>
-<div style="display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px 10px; font-size: 15px; line-height: 1.45">
+<div style="display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px 10px; font-size: 15px; line-height: 1.45; margin: 0 0 16px">
 <div style="font-weight: 700">2004</div><div>The first randomised, placebo-controlled trial of saffron and mood.<sup>2</sup></div>
 <div style="font-weight: 700">2019</div><div>A review in Nutrition Reviews gathered the randomised trials in one place.<sup>3</sup></div>
 <div style="font-weight: 700">Since 2018</div><div>Teams in Australia and Europe kept going, with adults who simply wanted their days to feel better.</div>
 <div style="font-weight: 700">Every trial</div><div>People rated how they felt, week after week, on a written record.</div>
 </div>
-</div>
-</div>
-
 <p class="p">Here's what most saffron brands won't tell you. The trials used particular extracts. Unless a brand sells that exact extract, no study has tested what's in its bottle.</p>
 <p style="margin: 0">When I read hundreds of reviews from people who had tried saffron, the ones who stuck with it and kept track were the ones who could tell you what it did.</p>
+</div>
+</div>
+</div>
 </div>
 
 {%- comment -%}── Mid-page CTA ──{%- endcomment -%}
@@ -191,9 +197,14 @@
 <h2 style="font-weight: 700; font-size: 26px; text-align: center; margin: 56px 0 6px">Your 60-morning kit</h2>
 <p style="text-align: center; color: #5f594c; margin: 0 0 18px; font-size: 15px">We suggest 3 bottles: 180 mornings, enough for a fair test.</p>
 
-<div style="border: 2px solid #15140f; border-radius: 16px; overflow: hidden">
-<div class="sq-box sq-box--wide" style="background:#f7f4ee"><img src="{{ 'story-b15-v2-kit-bottle.webp' | asset_url }}" alt="A bottle of Morning Saffron" width="1080" height="742" loading="lazy"></div>
-<div style="padding: 16px 18px 18px">
+<div class="offer-row" style="border: 2px solid #15140f; border-radius: 16px; overflow: hidden">
+{%- comment -%}── Packshot panel (first in DOM = on top on mobile, order puts it right on desktop) ──{%- endcomment -%}
+<div class="offer-img" style="background: #f7f4ee; display: flex; align-items: center; justify-content: center; padding: 30px; box-sizing: border-box; min-height: 360px; position: relative">
+<img src="{{ 'story-b15-jar.png' | asset_url }}" alt="A bottle of Morning Saffron" width="583" height="1100" style="height: 300px; width: auto; filter: drop-shadow(0 24px 30px rgba(0,0,0,0.28))" loading="lazy">
+<div style="position: absolute; top: 18px; right: 18px; background: #15140f; color: #efe9dc; font-weight: 700; font-size: 15px; padding: 8px 14px; border-radius: 999px">x3</div>
+</div>
+{%- comment -%}── Text + CTA (order:-1 on desktop = left column) ──{%- endcomment -%}
+<div class="offer-txt" style="padding: 24px 22px; box-sizing: border-box">
 <div style="font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #8f5218">BUY 2, GET 1 FREE</div>
 <div style="font-weight: 700; font-size: 26px; margin: 2px 0">3 bottles for $78 <span style="font-size: 17px; color: #5f594c; text-decoration: line-through; font-weight: 400">$117</span></div>
 <div style="color: #5f594c; font-size: 15px; margin: 0 0 12px">180 mornings, 43¢ a morning</div>
