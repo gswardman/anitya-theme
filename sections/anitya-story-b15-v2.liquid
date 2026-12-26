@@ -23,9 +23,13 @@
   .story-v2 .sec-img{flex:1 1 300px;min-width:0;max-width:380px}
   .story-v2 .sec-txt{flex:1 1 360px;min-width:0}
   .story-v2 .sh{font-size:30px}
-  .story-v2 .v2-h1{font-size:42px!important}
-  .story-v2 .v2-hero{max-width:600px;margin:24px auto 0}
+  .story-v2 .v2-h1{font-size:34px!important}
+  .story-v2 .v2-hero{max-width:440px;margin:16px auto 0}
   .story-v2 .v2-hero .sq-box{border-radius:12px}
+  .story-v2 .v2-article{padding-top:16px}
+}
+@media screen and (min-width:1100px){
+  .story-v2 .v2-h1{font-size:42px!important}
 }
 </style>
 
@@ -43,7 +47,7 @@
 {%- comment -%}── Hero image (the ads' opening frame) ──{%- endcomment -%}
 <div class="v2-hero"><div class="sq-box"><img src="{{ 'story-b15-v2-hero.webp' | asset_url }}" alt="A glass of saffron water by a snowy window, with the words A doctor warned this could kill you" width="1080" height="1080"></div></div>
 
-<article style="max-width: 900px; margin: 0 auto; padding: 22px 20px 0; box-sizing: border-box; font-size: 17px; line-height: 1.6">
+<article class="v2-article" style="max-width: 900px; margin: 0 auto; padding: 22px 20px 0; box-sizing: border-box; font-size: 17px; line-height: 1.6">
 
 {%- comment -%}── Headline + byline ──{%- endcomment -%}
 <h1 class="v2-h1" style="font-family: Inter, system-ui, sans-serif; font-weight: 700; font-size: 30px; line-height: 1.15; letter-spacing: -0.5px; margin: 0 0 18px">A Thousand Years Ago, a Doctor Warned This Spice Could Kill You. With Joy. Here's What Scientists Found When They Finally Tested It.</h1>
