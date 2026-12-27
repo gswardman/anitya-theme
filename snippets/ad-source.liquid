@@ -1,0 +1,23 @@
+{%- comment -%}
+  Ad on order (27 Dec 2026): when a visit arrives from a tagged ad link
+  (utm_content = Meta ad name, utm_term = placement), save both on the cart as
+  attributes "Ad" and "Placement". They carry onto the order ("Additional
+  details") and the staff new-order email. No add to cart, no pixel event.
+  Untagged visits change nothing. Errors are ignored so buying is never blocked.
+{%- endcomment -%}
+<script>
+  (function () {
+    try {
+      var p = new URLSearchParams(window.location.search);
+      var ad = p.get('utm_content');
+      if (!ad) return;
+      var attrs = { 'Ad': ad.slice(0, 200), 'Placement': (p.get('utm_term') || '').slice(0, 100) };
+      fetch('/cart/update.js', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ attributes: attrs }),
+        keepalive: true
+      }).catch(function () {});
+    } catch (e) {}
+  })();
+</script>
