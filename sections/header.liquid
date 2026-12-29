@@ -474,26 +474,63 @@
   customElements.define('sticky-header', StickyHeader);
 {% endjavascript %}
 
+{%- liquid
+  assign _same_as = ''
+  assign _sep = ''
+  if settings.social_twitter_link != blank
+    assign _same_as = _same_as | append: _sep | append: settings.social_twitter_link
+    assign _sep = '|||'
+  endif
+  if settings.social_facebook_link != blank
+    assign _same_as = _same_as | append: _sep | append: settings.social_facebook_link
+    assign _sep = '|||'
+  endif
+  if settings.social_pinterest_link != blank
+    assign _same_as = _same_as | append: _sep | append: settings.social_pinterest_link
+    assign _sep = '|||'
+  endif
+  if settings.social_instagram_link != blank
+    assign _same_as = _same_as | append: _sep | append: settings.social_instagram_link
+    assign _sep = '|||'
+  endif
+  if settings.social_tiktok_link != blank
+    assign _same_as = _same_as | append: _sep | append: settings.social_tiktok_link
+    assign _sep = '|||'
+  endif
+  if settings.social_tumblr_link != blank
+    assign _same_as = _same_as | append: _sep | append: settings.social_tumblr_link
+    assign _sep = '|||'
+  endif
+  if settings.social_snapchat_link != blank
+    assign _same_as = _same_as | append: _sep | append: settings.social_snapchat_link
+    assign _sep = '|||'
+  endif
+  if settings.social_youtube_link != blank
+    assign _same_as = _same_as | append: _sep | append: settings.social_youtube_link
+    assign _sep = '|||'
+  endif
+  if settings.social_vimeo_link != blank
+    assign _same_as = _same_as | append: _sep | append: settings.social_vimeo_link
+    assign _sep = '|||'
+  endif
+  assign _same_as_arr = _same_as | split: '|||'
+-%}
 <script type="application/ld+json">
   {
     "@context": "http://schema.org",
     "@type": "Organization",
     "name": {{ shop.name | json }},
-    {% if settings.logo %}
+    {%- if settings.logo %}
       "logo": {{ settings.logo | image_url: width: 500 | prepend: "https:" | json }},
-    {% endif %}
+    {%- endif %}
+    {%- if _same_as != '' %}
     "sameAs": [
-      {{ settings.social_twitter_link | json }},
-      {{ settings.social_facebook_link | json }},
-      {{ settings.social_pinterest_link | json }},
-      {{ settings.social_instagram_link | json }},
-      {{ settings.social_tiktok_link | json }},
-      {{ settings.social_tumblr_link | json }},
-      {{ settings.social_snapchat_link | json }},
-      {{ settings.social_youtube_link | json }},
-      {{ settings.social_vimeo_link | json }}
+      {%- for link in _same_as_arr -%}
+        {{ link | json }}{% unless forloop.last %},{% endunless %}
+      {%- endfor -%}
     ],
-    "url": {{ request.origin | append: page.url | json }}
+    {%- endif %}
+    "url": "https://www.anityalabs.com"
   }
 </script>
 
