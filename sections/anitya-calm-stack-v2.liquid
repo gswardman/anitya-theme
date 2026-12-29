@@ -953,8 +953,8 @@ Free US shipping · Ships within one business day · No subscription
       {%- for v in product.variants -%}
         {%- if v.id == _tid -%}
           {%- if _oc > 0 -%},{%- endif -%}
-          {%- if v.price == 7800 -%}{%- assign _offer_name = '3 bottles, buy 2 get 1 free' -%}
-          {%- elsif v.price == 3900 -%}{%- assign _offer_name = '1 bottle' -%}
+          {%- if v.id == 68335831449991 -%}{%- assign _offer_name = '3 bottles, buy 2 get 1 free' -%}
+          {%- elsif v.id == 68335831417223 -%}{%- assign _offer_name = '1 bottle' -%}
           {%- else -%}{%- assign _offer_name = v.title -%}{%- endif -%}
     {
       "@type": "Offer",
