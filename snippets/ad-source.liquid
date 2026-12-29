@@ -11,7 +11,7 @@
       var p = new URLSearchParams(window.location.search);
       var ad = p.get('utm_content');
       if (!ad) return;
-      var attrs = { 'Ad': ad.slice(0, 200), 'Placement': (p.get('utm_term') || '').slice(0, 100) };
+      var attrs = { 'Ad': ad.slice(0, 200), 'Placement': (p.get('utm_term') || '').slice(0, 100), 'Page': window.location.pathname.slice(0, 100) };
       fetch('/cart/update.js', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
