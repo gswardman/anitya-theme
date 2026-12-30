@@ -95,6 +95,8 @@ window.__b15packs = {
   var sheet = document.getElementById('b15-sheet');
   var go = document.getElementById('b15-sheet-go');
   if (!sheet || !go || !window.fetch || !window.Promise) return;
+  /* Buy panel test (30 Dec 2026): true = buy buttons go straight to checkout, no panel. Set to false to bring the panel back. */
+  var DIRECT = true;
   var forms = document.querySelectorAll('form[data-b15-buy]');
   var express = sheet.querySelector('.b15-express');
   var lastForm = null;
@@ -163,7 +165,7 @@ window.__b15packs = {
   });
   window.addEventListener('pageshow', function() {
     goLabel();
-    forms.forEach(function(f) { var b = f.querySelector('button'); if (b) b.disabled = false; });
+    forms.forEach(function(f) { var b = f.querySelector('button'); if (b) { b.disabled = false; if (b.getAttribute('data-b15-label')) b.textContent = b.getAttribute('data-b15-label'); } });
   });
 
   forms.forEach(function(form) {
@@ -175,6 +177,24 @@ window.__b15packs = {
       if (!pack) return;
       e.preventDefault();
       lastForm = form;
+      if (DIRECT) {
+        /* Buy panel off: clear the cart, add this pack, go straight to checkout */
+        var dbtn = form.querySelector('button');
+        if (dbtn) { if (!dbtn.getAttribute('data-b15-label')) dbtn.setAttribute('data-b15-label', dbtn.textContent); dbtn.disabled = true; dbtn.textContent = 'Opening checkout\u2026'; }
+        queue = queue.catch(function() {}).then(function() {
+          return fetch('/cart/clear.js', { method: 'POST', headers: { 'Accept': 'application/json' } });
+        }).then(function() {
+          return fetch('/cart/add.js', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ items: [{ id: parseInt(vid, 10), quantity: 1 }] })
+          });
+        }).then(function(r) {
+          if (!r.ok) throw new Error('cart add failed');
+          window.location.href = '/checkout';
+        }).catch(function() { form.submit(); });
+        return;
+      }
       window.__b15vid = vid;
       var mine = ++token;
       setLines([{ name: pack.name, qty: 1, price: pack.price }], pack.price);
