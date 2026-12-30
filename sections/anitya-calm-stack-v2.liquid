@@ -733,6 +733,8 @@ Free US shipping · Ships within one business day · No subscription
   var sheetGo = document.getElementById('cs2-sheet-go');
   /* Buy panel test (30 Dec 2026): false = Add to cart goes straight to checkout, no panel. Set to true to bring the panel back. */
   var BUY_PANEL = false;
+  /* Speed (30 Dec): ad visitors arrive with an empty cart, so skip emptying it */
+  var CART_EMPTY = {{ cart.item_count }} === 0;
   window.addEventListener('pageshow', function() { [document.getElementById('cs2-sticky-btn')].concat(Array.prototype.slice.call(document.querySelectorAll('form button[type=submit]'))).forEach(function(b) { if (b) b.disabled = false; }); });
   function openSheet(cart) {
     var lines = sheet.querySelector('[data-cs2-sheet-lines]');
@@ -789,8 +791,9 @@ Free US shipping · Ships within one business day · No subscription
       items.push({ id: addonId, quantity: 1 });
     }
 
-    fetch('/cart/clear.js', { method: 'POST' })
+    (CART_EMPTY ? Promise.resolve() : fetch('/cart/clear.js', { method: 'POST' }))
       .then(function() {
+        CART_EMPTY = false;
         return fetch('/cart/add.js', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
