@@ -97,6 +97,8 @@ window.__b15packs = {
   if (!sheet || !go || !window.fetch || !window.Promise) return;
   /* Buy panel test (30 Dec 2026): true = buy buttons go straight to checkout, no panel. Set to false to bring the panel back. */
   var DIRECT = true;
+  /* Speed (30 Dec): ad visitors arrive with an empty cart, so skip emptying it */
+  var CART_EMPTY = {{ cart.item_count }} === 0;
   var forms = document.querySelectorAll('form[data-b15-buy]');
   var express = sheet.querySelector('.b15-express');
   var lastForm = null;
@@ -182,8 +184,9 @@ window.__b15packs = {
         var dbtn = form.querySelector('button');
         if (dbtn) { if (!dbtn.getAttribute('data-b15-label')) dbtn.setAttribute('data-b15-label', dbtn.textContent); dbtn.disabled = true; dbtn.textContent = 'Opening checkout\u2026'; }
         queue = queue.catch(function() {}).then(function() {
-          return fetch('/cart/clear.js', { method: 'POST', headers: { 'Accept': 'application/json' } });
+          return CART_EMPTY ? null : fetch('/cart/clear.js', { method: 'POST', headers: { 'Accept': 'application/json' } });
         }).then(function() {
+          CART_EMPTY = false;
           return fetch('/cart/add.js', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
