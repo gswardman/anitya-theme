@@ -1,0 +1,12 @@
+{
+  "layout": "b22",
+  "sections": {
+    "main": {
+      "type": "anitya-story-b22",
+      "settings": {}
+    }
+  },
+  "order": [
+    "main"
+  ]
+}
